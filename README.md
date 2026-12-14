@@ -7,6 +7,10 @@ promising arguments break down.
 Each project brings together mathematical notes, Lean proofs, and
 computational experiments in its own folder.
 
+## Projects
+
+- [`morell-skutella-conjecture-1/`](morell-skutella-conjecture-1/)
+
 ## How we check results
 
 We use computation to find patterns and test proposed arguments. A search
