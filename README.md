@@ -17,7 +17,7 @@ Each project folder contains a paper and its supporting proofs or computations.
   - [`Wow348/`](in-progress/Wow348/)
   - [`Wow394/`](in-progress/Wow394/)
   - [`Wow76/`](in-progress/Wow76/)
-  - [`morell-skutella-conjecture-1/`](in-progress/morell-skutella-conjecture-1/)
+  - [`morell-skutella-conjecture-1/`](in-progress/readyforreview/morell-skutella-conjecture-1/)
 
 ## How we check results
 
