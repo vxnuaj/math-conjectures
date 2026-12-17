@@ -1,0 +1,101 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[headheight=0pt,headsep=0pt,hmargin=0.925in,top=0.785in,bottom=1.12in,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{18,59,109}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue,
+  pdftitle={Total domination near degree-two vertices}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\title{Total domination near degree-two vertices}
+\date{December 14, 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \null\vskip 1.5em
+  \begin{center}
+    {\LARGE \@title\par}
+    \vskip 1em
+    {\large \@date\par}
+  \end{center}
+  \vskip 1em}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A count of directed edges bounds the number of vertices outside the degree-two set that touch it. On trees this gives an additive improvement to WOW II 348. We then refine the count by looking at the degrees of vertices missed by the first assignment.
+\end{abstract}
+
+\section{Introduction}
+Let $G=(V,E)$ be a finite simple graph, with $n=|V|$ and $e=|E|$. Write
+\begin{equation}\label{eq:sets}
+ A=\{v:\deg v=2\},\qquad B=\{b\in V\setminus A:\exists a\in A,\ b\sim a\}.
+\end{equation}
+A total dominating set $D$ gives every vertex a neighbor in $D$, including the vertices of $D$ itself. Put $d=|D|$. When such a set exists, its minimum size is $\gamma_t(G)$. For a tree $T$ of order greater than two, Conjecture~348 of DeLaVi\~na \cite{wow} asks whether $2|B|\le3\gamma_t(T)$.
+
+\subsection{An incidence bound}
+\begin{theorem}
+For every total dominating set in every finite simple graph,
+\begin{equation}\label{eq:general}
+ 2|B|+2n\le3d+2e.
+\end{equation}
+In particular, for a tree of order greater than two,
+$2|B|+2\le3\gamma_t(T)$.
+\end{theorem}
+
+\section{An assignment to the dominating set}
+Assign each $b\in B\cap D$ to itself. For each $b\in B\setminus D$ choose one neighbor $a_b\in A$. If $a_b\in D$, assign $b$ to $a_b$. Otherwise place $b$ in a set $R$.
+
+A vertex of degree two has at most one neighbor outside $D$, since one of its neighbors must belong to $D$. Therefore distinct vertices of $B\setminus D$ choose distinct $a_b$, even if the chosen vertices lie outside $D$. The two kinds of assignments to $D$ have disjoint images, since only the second uses degree-two vertices. It follows that
+\begin{equation}
+ |B|\le d+|R|. \label{eq:assignment}
+\end{equation}
+The remaining task is to bound $|R|$. Each of its members has a chosen edge whose two endpoints lie outside the dominating set.
+
+\newpage
+\subsection{The directed-edge count}
+\begin{proof}[Proof of the theorem]
+Replace each undirected edge by its two orientations. Choose one edge from each vertex to a neighbor in $D$, giving $n$ distinct directed edges. For each vertex outside $D$, count the reverse of its chosen edge as well. These $n-d$ reverses have distinct heads outside $D$, so none has been counted before.
+
+For each $b\in R$ count both orientations of $ba_b$. They are new because both endpoints lie outside $D$. The endpoint outside $A$ recovers $b$, so different members of $R$ contribute different edges. Using \eqref{eq:assignment} gives
+\[
+ 2e\ge 2n-d+2|R|\ge 2n-d+2(|B|-d).
+\]
+Rearranging proves the first claim. A tree has $e=n-1$. For $n>2$ it has no isolated vertices, so $V$ itself is total dominating and a minimum exists. Substituting it proves the tree bound.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.6cm]
+\draw[thick,black!75] (0,0)--(3,0);
+\foreach \x/\s in {0/b_1,1/a_1,2/a_2,3/b_2}{
+ \node[below=5pt] at (\x,0) {$\s$};}
+\foreach \x in {0,3}\draw[draw=black,fill=white,thick] (\x,0) circle (3pt);
+\foreach \x in {1,2}\fill[black] (\x,0) circle (4pt);
+\end{tikzpicture}
+\caption{On $P_4$ both middle vertices are forced by the leaves. The bound reads $6=6$.}\label{fig:example}
+\end{figure}
+
+\section{A refinement using the remaining degrees}
+The first two counts use exactly one outgoing edge at each vertex outside $D$. A member $b$ of $R$ already has two different neighbors, one in $D$ and $a_b$ outside it. Since $b\notin A$, it has degree at least three. It therefore has at least two unused outgoing edges. Each $a_b$ has one unused outgoing edge. The two sets of tails are disjoint and the $a_b$ are distinct. Counting by tails gives
+\begin{equation}\label{eq:refinement}
+ 2e\ge 2n-d+3|R|,\qquad 3|B|+2n\le4d+2e.
+\end{equation}
+In particular $3|B|+2\le4\gamma_t(T)$ for the same trees. This last argument replaces the count of the residual edges, so no edge is charged in both counts.
+
+\paragraph{Formal verification.} The Lean proofs \texttt{Wow348.incidence\_bound} and \texttt{Wow348.strong} establish \eqref{eq:general} and its tree specialization. The catalogue statement follows in \texttt{Wow348.wowii348}. The refinement \eqref{eq:refinement} is a separate written argument.
+
+\begin{thebibliography}{9}
+\bibitem{wow}
+E. DeLaVi\~na. \href{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/}{\emph{Written on the Wall II}}. University of Houston--Downtown, Conjecture~348.
+\end{thebibliography}
+
+\end{document}

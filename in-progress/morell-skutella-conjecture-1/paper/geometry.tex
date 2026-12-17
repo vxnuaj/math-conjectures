@@ -1,0 +1,352 @@
+\section{The geometry of feasible continuations}\label{sec:geometry}
+
+The conclusion of \lem{lem:local} prescribes the slot of the light
+token. We first relax this requirement by allowing any one of three
+slots to carry the light token. Fix a target. For each short suffix
+$S$ we construct a family of triples, called \emph{bases}, satisfying
+\[
+ \bas_S(x,y,z)\ \Longrightarrow\
+ \hit_S(x,y,z)\ \lor\ \hit_S(x,z,y)\ \lor\ \hit_S(y,z,x).
+\]
+The three alternatives assign the light token to $z$, $y$ and $x$,
+respectively. We require only this implication. The information
+provided by the prefix in Sections~\ref{sec:descent}
+and~\ref{sec:companions} will allow us to specify the assignment.
+
+The construction is related to two operations in matroid theory.
+For network induction of integer vectors satisfying an exchange
+property, see Murota~\cite[\S3.4, Theorem~3.7(2)]{Murota}.
+The construction for small events below is related to adding an
+element on the flat spanned by a set, as in the principal extension
+formula of Bonin and Kung~\cite[(3.1)]{BK}. We give a direct proof
+of the incidence properties needed here. A basis alone contains no
+information about which member can carry the light token.
+
+We shall use exchanges whose feasibility is independent of the
+assignment of the light token. We call a move \emph{ordinary} if it
+respects the exchange rule and the number of participating tokens
+is as specified in Table~\ref{tab:ordinary}.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{lll}
+\toprule
+Size of $F$ & Number of tokens in $F$ & Participating weights\\
+\midrule
+$0\le |F|\le q$ & zero or one & $0,b,q$\\
+$q<|F|\le q+b$ & one or two & $b,q,q+b,2q$\\
+\bottomrule
+\end{tabular}
+\caption{Ordinary moves. For the indicated participation counts the
+inequality in~\eqref{eq:test} holds for every assignment of the light token.}
+\label{tab:ordinary}
+\end{table}
+
+For a small event both the participating weight and $|F|$ belong
+to $[0,q]$. For a middle event these quantities belong to $[b,2q]$
+and $(q,q+b]$, respectively. In either case their difference lies
+in $[-q,q]$. Hence an ordinary move satisfies~\eqref{eq:test} for
+every assignment of the light token. In particular, if
+$x\exch{F}x'$, $y\exch{F}y'$ and $z\exch{F}z'$ constitute an
+ordinary move, then
+\[
+ \begin{aligned}
+ \av_P(x,y,z) &\ \Longrightarrow\ \av_{PF}(x',y',z'),\\
+ \hit_{S'}(x',y',z') &\ \Longrightarrow\ \hit_{FS'}(x,y,z).
+ \end{aligned}
+\]
+For the first implication we append the move to a run on $P$.
+For the second we prepend it to a successful continuation on $S'$
+in the order of the heavy tokens required by that continuation.
+In both cases the light token moves from $z$ to $z'$. The two
+implications remain valid under any common permutation of the three
+coordinates.
+
+\subsection{Incidence rules}
+
+A geometry on $\Om$ consists of a partition into \emph{points} and
+a permutation-invariant predicate $\bas(x,y,z)$ on triples of slots.
+Write $\pt(x)$ for the point of $x$ and $x\perp y$ if their points
+differ. A basis uses three different points. We require
+\begin{equation}\label{eq:augment}
+ \bas(x,y,z),\quad x\perp w\quad\Longrightarrow\quad
+ \bas(x,y,w)\ \text{or}\ \bas(x,w,z).
+\end{equation}
+For $x\perp y$ set $\ell(x,y)=\{z:\neg\bas(x,y,z)\}$, called a
+\emph{line}. We require points to have size at most $q$ and lines
+size at most $2q$. We call a point large if its size exceeds $b$,
+and a line large if its size exceeds $q+b$.
+
+\begin{lemma}\label{lem:incidence}
+Replacing a basis member by another member of its point preserves the
+basis. Lines are unions of points. Two slots of different points on a
+line determine that line, which therefore contains no basis.
+\end{lemma}
+\begin{proof}
+Let $\bas(x,y,z)$ and $w\in\pt(x)$. Applying~\eqref{eq:augment}
+to $y,z,x$ and $w$ gives $\bas(y,z,w)$, since $\bas(y,w,x)$
+would use the same point twice. Interchanging $x$ and $w$ proves
+that membership in a line is constant on each point.
+
+Suppose $w\in\ell(x,y)$ and $x\perp w$. Since $\bas(x,y,w)$ is
+false,~\eqref{eq:augment} gives $\bas(x,y,z)\Rightarrow\bas(x,w,z)$.
+The reverse implication holds upon interchanging $y,w$, as
+$\bas(x,w,y)$ is also false. Thus $\ell(x,w)=\ell(x,y)$.
+For $a,c\in\ell(x,y)$ with $a\perp c$, at least one of $x,y$
+belongs to a different point from $a$, say $x$. Applying the
+identity twice gives $\ell(x,y)=\ell(x,a)=\ell(a,c)$. In
+particular, no three members of the line form a basis.
+\end{proof}
+
+\begin{corollary}\label{cor:start}
+If $|H|>q+b$, either $H$ contains a basis or there is a large line
+$L\supseteq H$ for which every $z\in L,w\notin L$ admits $h\in H$
+with $\bas(h,z,w)$.
+\end{corollary}
+\begin{proof}
+Since a point has cardinality at most $q$, there exist two elements
+of $H$ in distinct points. If $H$ is not contained in the line they
+determine, any element of $H$ outside the line completes a basis.
+Otherwise denote this line by $L$. For any $z\in L$ choose
+$h\in H\sm\pt(z)$. By \lem{lem:incidence}, $\ell(h,z)=L$, whence
+$\bas(h,z,w)$ for every $w\notin L$.
+\end{proof}
+
+\subsection{Continuation rules for lines and points}
+
+Consider two consecutive boundaries of the word, with $S=FS'$,
+\[
+ \underbrace{P}_{\text{prefix}}\mid\underbrace{FS'}_{\text{suffix}}
+ \qquad\longrightarrow\qquad
+ \underbrace{PF}_{\text{prefix}}\mid\underbrace{S'}_{\text{suffix}} .
+\]
+We follow the positions in chronological order, whereas the
+geometries are constructed in reverse order, first for $S'$ and
+then for $FS'$. A \emph{later} point, line or basis belongs to
+the geometry for $S'$. The alternatives in each of the two lists
+below need not be mutually exclusive.
+
+\begin{lemma}[Continuation rules]\label{lem:geometry}
+For either target there are geometries at all the boundaries of a
+short suffix such that every basis admits a successful assignment
+of the light token.
+The following rules hold.
+
+\smallskip\noindent
+\emph{Lines.} For a large line $L$, consider any basis with two
+slots in $L$ and the third outside. One of the following rules
+applies to all these bases.
+\begin{enumerate}
+\item[\rm L1.] The exterior slot can carry the light token.
+\item[\rm L2.] $F\subseteq L$, the line persists, and the basis
+can move ordinarily to a basis with the exterior slot fixed.
+\item[\rm L3.] $F$ is disjoint from $L$, which is contained in a later large
+line $L'$. The two interior slots stay fixed and the exterior one
+can move to a slot outside $L'$ giving a later basis.
+\item[\rm L4.] $F$ is small and $L=F\cup B$ with $B$ a later
+large point. Of the two interior slots one stays in $B\sm F$
+and the other moves within $F$ to $F\sm B$, giving a later basis.
+\end{enumerate}
+\emph{Points.} For a large point $B$ one of the following rules
+applies to all bases with one slot $z\in B$ and two companions $a,o$
+outside $B$.
+\begin{enumerate}
+\item[\rm P1.] The point slot can be replaced without changing which
+position carries the light. For $\kappa\in B$ we have
+\[
+ \begin{aligned}
+ \hit_S(a,o,z)&\ \Longrightarrow\ \hit_S(a,o,\kappa),\\
+ \hit_S(z,o,a)&\ \Longrightarrow\ \hit_S(\kappa,o,a).
+ \end{aligned}
+\]
+Interchange $a,o$ in the second line for the remaining light choice.
+\item[\rm P2.] $F\subseteq B$, the point persists and the basis
+can stay unchanged.
+\item[\rm P3.] $F$ is disjoint from $B$ and the later point $B'$ satisfies
+$B\subseteq B'\subseteq B\cup F$, $F\nsubseteq B'$. An ordinary
+move keeps the point slot fixed and gives a basis with both
+companions outside $B'$.
+\item[\rm P4.] The event $C=F$ is middle, disjoint from $B$, and
+$B\cup C$ is a later large line. Before $C$ every triple in
+$B\times C\times(\Om\sm(B\cup C))$ is a basis. Exactly one
+companion of the considered basis participates, and it can move
+to give a later basis.
+\end{enumerate}
+\end{lemma}
+
+We prove \lem{lem:geometry} by induction on the length of the suffix.
+At the terminal boundary only L1 and P1 apply. In the induction step
+we call the geometry for $S'$ the \emph{old} geometry and the one
+for $FS'$ the \emph{new} geometry. We construct an ordinary move
+from each new basis to an old basis. The preceding implications
+then give a successful assignment for the new basis.
+
+For a small event, $F$ will be contained in a single new point.
+Consequently at most one member of a new basis participates. For a
+middle event, every new basis will meet both $F$ and the complement
+of a set containing $F$. Hence one or two members participate.
+These are precisely the two cases of Table~\ref{tab:ordinary}.
+
+\subsection{A common construction and the two targets}
+
+We first describe a construction used at the terminal boundary
+and in the induction step for a middle event. Let $A\subseteq W$
+be unions of points in $\Om$ such that $W\sm A$ is either empty or
+a single point. Declare a triple to be a basis if it uses three
+distinct points and meets both $A$ and $\Om\sm W$. Assume that
+every point has cardinality at most $q$ and that
+\begin{equation}\label{eq:model}
+ |W|\le2q,\qquad |\Om\sm A|\le q+b,\qquad
+ |\pt(x)|+|\pt(y)|\le q+b\quad(x\in A,\ y\notin W).
+\end{equation}
+To verify~\eqref{eq:augment}, let $\bas(x,y,z)$ and $x\perp w$.
+If $w$ lies in the point of $y$ or $z$, it can replace that member.
+Otherwise $w$ belongs to a fourth point. Since $W\sm A$ contains
+at most one point, $x,w$ together meet at least one of $A$ and
+$\Om\sm W$. If they meet only one, retain a member of $\{y,z\}$
+in the other. If they meet both, either member suffices.
+
+For $x\perp y$ the lines are given by
+\[
+ \ell(x,y)=
+ \begin{cases}
+ W & x,y\in W,\\
+ \Om\sm A & x,y\notin A,\\
+ \pt(x)\cup\pt(y) & \text{otherwise}.
+ \end{cases}
+\]
+Indeed, two slots in $W$ from distinct points must meet $A$, so
+exactly the slots outside $W$ complete them. Two slots outside $A$
+must meet $\Om\sm W$, so exactly the slots in $A$ complete them.
+The remaining pairs already meet both regions and need only a third
+point. By~\eqref{eq:model} all lines have size at most $2q$, and only
+$W$ can be large.
+
+\casehead{Separate target}
+Take the three classes as points and let $A=W$ be the union of
+the two heavy classes. We have $|W|=2q$, $|\Om\sm A|=b$,
+and the sum of the two point sizes in~\eqref{eq:model} is $q+b$.
+Each basis contains one slot of each class, so the light token
+can be assigned to its unique slot outside $W$.
+
+\casehead{Pooled target}
+Set $A=W=L$. Take singleton points in $L$ and a single point
+$\Om\sm L$ of cardinality in $[b,q)$. Then $|W|\le2q$ and the sum
+of the two point sizes in~\eqref{eq:model} is at most $q$.
+Each basis has two slots in $L$ and the remaining slot outside $L$,
+where the light token can be placed. Thus L1 holds for both targets.
+In either case replacing a slot by a member of its point preserves
+target membership for the same assignment, as required by P1.
+
+\subsection{Pulling back a small event}
+
+Suppose first that $F$ meets at most one old point. We retain the
+geometry. Every basis admits the identity move, since at most one
+of its members participates. Each point or line either contains $F$
+or is disjoint from it, by \lem{lem:incidence}. In the first case
+we use L2 or P2. In the second we use L3 or P3 with the same line
+or point if $F\ne\varnothing$. For $F=\varnothing$ the first case
+always applies.
+
+Suppose now that $F$ meets at least two old points. The new points
+are $F$ and the nonempty intersections of old points with $\Om\sm F$.
+Write $\bas'$ for the old basis predicate. Up to permutation of the
+three slots, define
+\[
+ \bas(x,y,z)\ \Longleftrightarrow\
+ \begin{cases}
+ \bas'(x,y,z) & x,y,z\notin F,\\
+ \exists i\in F\ \bas'(i,y,z) & x\in F,\quad y,z\notin F,\\
+ \text{false} & \text{at least two slots in }F .
+ \end{cases}
+\]
+In the second case $i$ is an admissible exit for the sole
+participating token. The first two cases thus give ordinary moves
+to old bases. The definition is symmetric, and each new basis uses
+three distinct new points.
+
+\casehead{Augmentation}
+Let $x,y,z$ be a new basis and $w$ in a different new point from $x$.
+Use old incidence notation in the following cases.
+\begin{itemize}
+\item If $x\in F$, take $i\in F$ with old basis $i,y,z$. If
+$i\perp w$, augment at $i$ and retain this witness. Otherwise
+replace $i$ by $w$ and choose $p\in F$ with $p\perp w$.
+Augmenting $w,y,z$ at $w$ with $p$ gives $w,y,p$ or $w,p,z$,
+as required with witness $p$.
+\item If $x,w$ are exterior, augment an old witnessing basis at $x$
+with $w$. A retained participant keeps its witness. There is at most
+one such participant.
+\item If $x$ is exterior and $w\in F$, replace a participating $y$ or
+$z$ by $w$ using its witness. If neither participates, augment the
+old basis at $x$ with a member of $F$ outside $\pt(x)$, using that
+member to witness the new slot $w$.
+\end{itemize}
+
+\casehead{Lines}
+For two exterior slots in different new points the portion of their
+new line outside $F$ is precisely the part of their old line outside $F$.
+Their new line includes $F$ exactly when the old line contains all
+of $F$, by the witness test. Thus the line persists or is the old
+line restricted off $F$.
+
+For $x\in F$ and $y\notin F$, choose $p\in F$ with $p\perp y$.
+The new line contains $F$ and its exterior part lies in $\ell(y,p)$.
+If $F\subseteq\ell(y,p)$, the new line is all of $\ell(y,p)$,
+since no triple in that old line is a basis. Otherwise an exterior
+member $z$ of the new line must be in $\pt(y)$. Indeed, if
+$z\perp y$, then $\ell(y,z)=\ell(y,p)$ and a slot of $F$ off
+this line would witness a basis. Conversely no slot parallel to $y$
+could complete a basis with $y$. The new line in this case is
+$F\cup\pt(y)$, of size at most $2q$.
+
+\casehead{Continuation rules}
+An inherited line containing $F$ satisfies L2. A line obtained by
+restriction to $\Om\sm F$ satisfies L3, since the later basis cannot
+lie entirely in the original line. In the remaining case put
+$B=\pt(y)$. If $F\cup B$ is large, then $|B|>b$.
+The two interior members of any basis must lie one in $F$ and one
+in $B\sm F$, since these sets are new points. The exit of the
+participating token must lie outside $B$ to form an old basis with
+the stationary member. This gives L4 even when $F\cap B\ne\varnothing$.
+
+The new point $F$ satisfies P1. Replacing the entering slot within
+$F$ preserves the participating weight and permits the same exit.
+Each new point outside $F$ extends to its old point as in P3.
+The old point cannot contain all of $F$ by hypothesis, and the
+other two slots of the later basis lie outside it.
+
+\subsection{Pulling back a middle event}
+
+Since $|F|>q$, it contains two slots of different old points. If an
+old line contains $F$, let $W$ be that unique line. Otherwise put
+$W=F$. Apply the common construction with $A=F$. Take singleton points
+in $F$, one point $I=W\sm F$ if nonempty, and the nonempty portions of
+old points outside $W$. When $I$ is nonempty, $W$ is an old line, so
+no old point meets both $I$ and $\Om\sm W$. We have $|I|<q$,
+$|\Om\sm F|<q+b$, and the mixed point sums are at most $1+q\le q+b$.
+This proves~\eqref{eq:model}.
+
+If $z\notin W$ and $y$ differs in old point from $z$, some $i\in F$
+makes $z,y,i$ an old basis. Otherwise the old line $\ell(z,y)$
+would contain $F$ and hence equal $W$, impossible. Now order a new
+basis as $x,y,z$ with $x\in F$ and $z\notin W$. If $y\notin F$,
+then $y,z$ are in different old points. Send $x$ to the $i$ just
+obtained. If $y\in F$, choose $i\in F$ outside the old point of $z$
+and find $j\in F$ completing $z,i$ by the same line criterion.
+Send $x,y$ to $i,j$. Both moves are ordinary.
+
+A large new line can only be $W$. Since $|W|>q+b\ge |F|$ in
+this case, $W$ is an old line containing $F$, which gives L2.
+A large point cannot be one of the singleton points in $F$.
+For a point outside $W$ we use P3 with its old point. The old point
+can add only members of $F$, and it has cardinality at most $q<|F|$.
+Finally, if $I$ is large, then $|W|=|I|+|F|>q+b$ and $W$ is an old
+large line. Every triple in $I\times F\times(\Om\sm W)$ is a new
+basis by construction. Conversely, a new basis meeting $I$ must
+contain one element of each of $F$ and $\Om\sm W$. The ordinary
+moves constructed above therefore satisfy P4.
+
+This completes the proof of \lem{lem:geometry}. Each basis admits
+at least one successful assignment of the light token. It remains
+to establish the prescribed assignment in~\eqref{eq:local}.

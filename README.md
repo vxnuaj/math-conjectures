@@ -4,12 +4,20 @@ We study mathematical conjectures by looking for proofs and counterexamples.
 Along the way, we document which special cases we can settle and where
 promising arguments break down.
 
-Each project brings together mathematical notes, Lean proofs, and
-computational experiments in its own folder.
+Each project folder contains a paper and its supporting proofs or computations.
 
 ## Projects
 
-- [`morell-skutella-conjecture-1/`](morell-skutella-conjecture-1/)
+- [`in-progress/`](in-progress/)
+  - [`Burning/`](in-progress/Burning/)
+  - [`Graffiti/`](in-progress/Graffiti/)
+  - [`Heft/`](in-progress/Heft/)
+  - [`IntervalCover/`](in-progress/IntervalCover/)
+  - [`PosetAssociahedra/`](in-progress/PosetAssociahedra/)
+  - [`Wow348/`](in-progress/Wow348/)
+  - [`Wow394/`](in-progress/Wow394/)
+  - [`Wow76/`](in-progress/Wow76/)
+  - [`morell-skutella-conjecture-1/`](in-progress/morell-skutella-conjecture-1/)
 
 ## How we check results
 

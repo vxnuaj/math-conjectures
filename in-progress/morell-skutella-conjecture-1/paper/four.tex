@@ -1,0 +1,212 @@
+\newpage
+\section{A counterexample with four commodities}\label{sec:four}
+
+We prove \thm{thm:four} by constructing a network in which the two
+commodities of smaller demand must use a common arc if the deviation
+on every other arc is at most $346$. The fractional flow on this arc
+is $257$, whereas the sum of their demands is $604$.
+
+\subsection{Construction}
+
+We identify each commodity with its destination node. The sinks
+$T_1,T_2$ have demand 346 each. The sinks $L,R$ have demands 269
+and 335, respectively. The digraph contains two chains $P,Q$ ending
+at nodes $p,q$, respectively (Figure~\ref{fig:four}). Each block
+of $P$ has an exit to $L$, and each block of $Q$ has an exit to $R$.
+We call the eleven arcs outside the chains \emph{gates} and denote
+the fractional flow on gate $g$ by $x_g$ (Table~\ref{tab:gate}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+ v/.style={circle,draw,inner sep=1pt,minimum size=6.5mm,fill=white},
+ chain/.style={rectangle,draw,thick,minimum width=1.65cm,minimum height=1.02cm,align=center},
+ g/.style={font=\small,inner sep=2pt,fill=white}]
+\node[v] (s) at (0,0) {$s$};
+\node[chain] (P) at (2.1,0) {$P$\\[-2pt]\scriptsize 140 blocks};
+\node[v] (p) at (3.95,0) {$p$};
+\node[v] (W) at (5.6,0) {$W$};
+\node[chain] (Q) at (7.7,0) {$Q$\\[-2pt]\scriptsize 207 blocks};
+\node[v] (q) at (9.6,0) {$q$};
+\node[v] (t) at (11.45,.78) {$T_1$};
+\node[v] (u) at (11.45,-.78) {$T_2$};
+\node[v] (J) at (6.45,-1.8) {$J$};
+\node[v] (K) at (6.45,-3.35) {$K$};
+\node[v] (L) at (2.1,-3.35) {$L$};
+\node[v] (R) at (10.2,-3.35) {$R$};
+\draw[->] (s)--node[g,above]{0} (P);
+\draw[->,rounded corners=4pt] (s)--(0,1.24)--node[g,above]{1} (5.6,1.24)--(W);
+\draw[->] (P)--(p);
+\draw[->] (p)--node[g,above]{2} (W);
+\draw[->] (p)--node[g,below left]{3} (J);
+\draw[->] (W)--node[g,above]{4} (Q);
+\draw[->] (Q)--(q);
+\draw[->] (q)--node[g,below right,pos=.72]{5} (J);
+\draw[->] (q)--node[g,above]{6} (t);
+\draw[->] (q)--node[g,below]{7} (u);
+\draw[->,very thick] (J)--node[g,right]{8} (K);
+\draw[->] (K)--node[g,above]{9} (L);
+\draw[->] (K)--node[g,above]{10} (R);
+\draw[->,dashed] (P)--node[g,left]{early} (L);
+\draw[->,dashed,preaction={draw=white,line width=3pt,-}] (Q.south)--node[g,right,pos=.7]{early} (R);
+\end{tikzpicture}
+\caption{The digraph of \thm{thm:four}. Each box represents a chain
+of blocks, including the links to its final node. A dashed line
+represents one exit per block. The crossing on the right is not a node.
+The bold arc is gate~8.}\label{fig:four}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rcrrr@{\hspace{2.5em}}rcrrr}
+\toprule
+Gate & Arc & $x$ & $y$ & $y-x$ & Gate & Arc & $x$ & $y$ & $y-x$\\
+\midrule
+0 & $s\to P$ &949&961&12 & 6 & $q\to T_1$ &346&346&0\\
+1 & $s\to W$ &347&335&$-12$ & 7 & $q\to T_2$ &346&346&0\\
+2 & $p\to W$ &602&692&90 & 8 & $J\to K$ &257&604&\textbf{347}\\
+3 & $p\to J$ &207&269&62 & 9 & $K\to L$ &129&269&140\\
+4 & $W\to Q$ &949&1027&78 &10 & $K\to R$ &128&335&207\\
+5 & $q\to J$ &50&335&285 &&&&&\\
+\bottomrule
+\end{tabular}
+\caption{Fractional flow $x$ and an unsplittable flow $y$ attaining
+$\Delta$. The last column of each panel gives the signed deviation.}\label{tab:gate}
+\end{table}
+
+Take $(n,r)=(140,809)$ for $P$ and $(207,742)$ for $Q$.
+A chain consists of $n$ disjoint copies of the block in \app{sec:block},
+in the order $j=n-1,n-2,\ldots,0$. A block has nodes $0,\ldots,49$,
+with entrance 0 and exits 47, 48, 49. We call its 74 internal arcs
+\emph{wires}. The fractional flow on each wire is affine in $j$.
+The gate entering a chain leads to the entrance of its first block.
+
+Three arcs, called \emph{links}, leave each block. The link from
+node 47 carries one unit of flow to $L$ in $P$ and to $R$ in $Q$.
+The links from nodes 48 and 49 carry $r-693+j$ and $693$ units,
+respectively. For $j>0$ both lead to the entrance of block $j-1$.
+For $j=0$ they enter a new node whose only outgoing arc carries
+$r$ units to the final node of the chain. Counting the ten nodes
+outside the boxes and one additional node and arc per chain gives
+\[
+ |V|=10+2+347\cdot50=17\,362,\qquad
+ |A|=11+2+347(74+3)=26\,732.
+\]
+
+By \app{sec:block}, block $j$ receives $r+j+1$ units of flow,
+sends one unit to the corresponding sink and passes on $r+j$ units.
+All arc flows are positive, since $r-693\ge49$ and every wire
+carries positive flow. Each chain receives $r+n=949$ units.
+The supply at $s$ is $949+347=1296$. Flow conservation at
+$p,W,q,J,K$, respectively, reads
+\[
+ 809=602+207,\quad 347+602=949,\quad 742=50+346+346,
+ \quad 207+50=257,\quad 257=129+128 .
+\]
+Nodes $T_1,T_2$ receive 346 units each, $L$ receives $140+129=269$
+and $R$ receives $207+128=335$. A topological ordering is given by
+$s$, the first chain through $p$, $W$, the second chain through $q$,
+$J,K$ and the four sinks, with the nodes of each block in numerical
+order.
+
+\subsection{Excluding early exits}
+
+\begin{lemma}[Block exclusion]\label{lem:noexit}
+Suppose exactly three paths enter a block at node 0. The first two
+leave via node 48 or 49 and the third via node 47. If the chain and
+the ordered triple of demands satisfy one of the conditions
+\begin{equation}\label{eq:modes}
+   P:(346,346,269),\qquad P:(346,335,269),\qquad Q:(346,346,335),
+\end{equation}
+then $|y_e-x_e|>346$ for some wire $e$ of the block.
+\end{lemma}
+\begin{proof}
+Let $f_i(e)$ be the incidence of path $i$ on wire $e$. We derive
+a necessary condition common to all three cases. Define
+\[
+                z_e=49f_1(e)+49f_2(e)+38f_3(e).
+\]
+If $|y_e-x_e|\le346$, then $z_e$ belongs to the set specified in
+Table~\ref{tab:wires}. This implication is verified for every block
+and every case of~\eqref{eq:modes} in \app{sec:block}. Moreover,
+$z$ satisfies flow conservation at the internal nodes since it is a
+linear combination of path incidence vectors.
+
+The total flow of $z$ into nodes 47, 48 and 49 is $49+49+38$.
+The third path uses wire 70, and the set for wire 73 has minimum 87.
+Thus, if all deviations are at most $346$ in absolute value,
+\[
+ z_{70}+(z_{26}+z_{31}+z_{56})+z_{73}=136,\qquad
+ z_{70}\in\{38,87,136\},\qquad z_{73}\ge87 .
+\]
+Since $87+87>136$, we have $z_{70}=38$. This leaves at most
+$136-38-87=11$ for the three wires entering 48. Each positive load
+is at least 38, so
+\[
+ z_{26}=z_{31}=z_{56}=0,\qquad z_{73}=136-38=98 .
+\]
+With these five values fixed, the conservation equations admit no
+solution in the prescribed sets. The proof in \app{sec:deletion}
+distinguishes the possible values on wires 53, 28 and~3.
+\end{proof}
+
+\newpage
+\begin{proof}[Lower bound in \thm{thm:four}]
+Suppose there exists an unsplittable flow $y$ satisfying the demands
+with $|y_a-x_a|\le346$ for every arc $a$.
+
+\casehead{An early exit to $L$}
+Let $e_P$ be the final arc of $P$ entering $p$. We have
+\[
+ y_{e_P}\ge809-346=463>346,\qquad y_1\ge347-346=1 .
+\]
+Since no demand exceeds $346$, at least two paths reach $p$. At
+least one path uses gate 1 and hence bypasses $P$. If the path to
+$L$ leaves $P$ via an early exit, exactly two other paths enter $P$
+and both reach $p$. These are either the paths to $T_1,T_2$ or the
+path to one of these nodes and the path to $R$. In the block where
+the path to $L$ leaves the chain, we obtain one of the first two
+cases of~\eqref{eq:modes}, contradicting \lem{lem:noexit}.
+
+\casehead{An early exit to $R$}
+The paths to $T_1,T_2$ must traverse $Q$ to reach $q$. On gate 4,
+\[
+ y_4\le949+346=1295<1296=\sum_i d_i .
+\]
+Consequently, if the path to $R$ leaves $Q$ via an early exit,
+only the paths to $T_1,T_2,R$ enter $Q$. In the block where the path
+to $R$ leaves, we obtain the third case of~\eqref{eq:modes}, again
+contradicting \lem{lem:noexit}.
+Both arguments include the first and last blocks, since paths can
+enter a chain only at its first block and the two continuing links
+lead to the next entrance or to the common final arc.
+
+\casehead{The common arc}
+Hence both paths to $L$ and $R$ use gate 8. Neither $T_1$ nor $T_2$
+is reachable from $K$. Thus
+\[
+ y_8-x_8=(269+335)-257=347>346 ,
+\]
+a contradiction. Integrality of the fractional flow and the demands
+now yields $\Delta\ge347$.
+\end{proof}
+
+\subsection{An unsplittable flow attaining the bound}
+
+\begin{proof}[Upper bound in \thm{thm:four}]
+For $T_1,T_2,L,R$, respectively, choose paths using the gates
+\[
+ (0,2,4,6),\qquad(0,2,4,7),\qquad
+ (0,3,8,9),\qquad(1,4,5,8,10).
+\]
+Within each block use the three paths of Table~\ref{tab:paths}
+in \app{sec:block}, in order $T_1,T_2,L$ on $P$ and $T_1,T_2,R$
+on $Q$. All three paths leave via node 49. On the wires we have
+$|y_e-x_e|\le334$ in $P$ and $|y_e-x_e|\le345$ in $Q$.
+On the unused links $x_a$ is one or $r-693+j\le255$. The links
+with $x_a=693$ carry 961 and 1027 units of unsplittable flow, giving
+deviations 268 and 334. The deviations on the two final arcs are
+$961-809=152$ and $1027-742=285$. By Table~\ref{tab:gate}, gate 8
+is the only arc with $|y_a-x_a|\ge346$, and $y_8-x_8=347$.
+This proves $\Delta=347$.
+\end{proof}

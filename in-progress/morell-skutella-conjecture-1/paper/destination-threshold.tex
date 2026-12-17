@@ -1,0 +1,245 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[headheight=0pt,headsep=0pt,hmargin=0.925in,top=0.785in,bottom=1.12in,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The exact destination threshold for two-sided single-source unsplittable flow rounding},
+ pdfsubject={Arc discrepancy on directed acyclic graphs},pdfauthor={}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\step}[1]{\xrightarrow{#1}}
+\newcommand{\exch}[1]{\mathrel{\rightsquigarrow_{#1}}}
+\newcommand{\av}{\mathcal A}
+\newcommand{\hit}{\mathcal H}
+\newcommand{\bas}{\mathcal B}
+\newcommand{\pt}{\mathcal P}
+\newcommand{\nb}{\mathcal N}
+\newcommand{\Om}{\Omega}
+\newcommand{\comp}[1]{\overline{#1}}
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\sm}{\setminus}
+\newcommand{\sect}[1]{Section~\ref{#1}}
+\newcommand{\lem}[1]{Lemma~\ref{#1}}
+\newcommand{\thm}[1]{Theorem~\ref{#1}}
+\newcommand{\app}[1]{Appendix~\ref{#1}}
+\newcommand{\casehead}[1]{\par\smallskip\noindent\textit{#1.}\enspace}
+\title{The exact destination threshold for two-sided\\[2pt]
+single-source unsplittable flow rounding}
+\date{December 16, 2026 \quad (revision 3)}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \null\vskip 1.5em
+  \begin{center}
+    {\LARGE \@title\par}
+    \vskip 1em
+    {\large \@date\par}
+  \end{center}
+  \vskip 1em}
+\makeatother
+
+% Supply missing Unicode mappings for the extension font in the PDF.
+\newcommand{\eventabs}[1]{\left|#1\right|}
+\ifdefined\XeTeXversion
+  \newcommand{\startglyph}[1]{\special{pdf:literal direct /Span << /ActualText <FEFF#1> >> BDC}}
+  \newcommand{\stopglyph}{\special{pdf:literal direct EMC}}
+  \let\typesetne\ne
+  \let\typesetnotin\notin
+  \renewcommand{\ne}{\mathrel{\startglyph{2260}\typesetne\stopglyph}}
+  \renewcommand{\notin}{\mathrel{\startglyph{2209}\typesetnotin\stopglyph}}
+  \let\typesetsum\sum
+  \renewcommand{\sum}{\mathop{\startglyph{2211}\typesetsum\stopglyph}\displaylimits}
+  \renewcommand{\eventabs}[1]{\startglyph{007C}\left|\stopglyph
+    #1\startglyph{007C}\right|\stopglyph}
+\fi
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a fractional flow $x$ satisfying the demands of $k$ commodities
+with a common source and pairwise distinct destination nodes in an
+acyclic digraph. Morell and Skutella asked whether there always exists
+an unsplittable flow $y$ satisfying the same demands and the arc-wise
+bounds $x_a-d_{\max}\le y_a\le x_a+d_{\max}$, where $d_{\max}$ denotes
+the maximum demand. We show that this guarantee holds exactly for
+$k\le3$. For three commodities we obtain an unsplittable flow on the
+support of $x$, even if destination nodes coincide. The proof reduces
+the choice of paths to a sequence of exchanges. We use a rank-three
+incidence structure to extend partial choices through the remaining
+exchanges. For four commodities we construct an instance with $d_{\max}=346$ in which the
+minimum possible value of $\max_a|y_a-x_a|$ is $347$. Finally, for
+each fixed $k$ we show that the universal guarantee is equivalent to
+strict inequalities on all instances with a unique maximum demand.
+We impose no cost constraint.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+In a single-source unsplittable flow, the entire demand of each
+commodity is routed along one path from the source to its destination
+node. How much can the flow on an individual arc change when a given
+fractional flow is rounded in this way?
+
+Dinitz, Garg and Goemans~\cite[Theorem~3.5]{DGG} showed that one can
+bound the increase on every arc by the maximum demand. Morell and
+Skutella~\cite[Theorems~2--3]{MS} gave another proof of this result
+and established the corresponding bound on the decrease. The two
+bounds may be attained by different unsplittable flows. Morell and
+Skutella~\cite[Conjecture~1, p.~491]{MS} conjectured that a single
+unsplittable flow can always satisfy both bounds. B\'erczi, Liu, Reis
+and Tarnawski~\cite[Theorem~17]{BLRT} disproved this conjecture.
+
+We determine the minimum number of commodities with pairwise distinct
+destination nodes for which the two bounds can be incompatible.
+This number is four.
+
+\subsection{Problem setting and notation}
+
+Following Morell and Skutella~\cite[\S\S1.1--1.2]{MS}, let $D=(V,A)$
+be a finite acyclic digraph with source node $s\in V$ and $k\ge1$
+commodities. Commodity $i$ has destination node $t_i\ne s$ and demand
+$d_i\in\R_{>0}$. Write $d_{\max}:=\max_{1\le i\le k}d_i$. Unless
+otherwise stated, the destination nodes are pairwise distinct. Parallel
+arcs are distinguished and isolated nodes are allowed.
+
+Let $\delta^{\mathrm{in}}(v)$ and $\delta^{\mathrm{out}}(v)$ denote the
+sets of arcs entering and leaving $v$, respectively, and put
+$x(B):=\sum_{a\in B}x_a$ for $B\subseteq A$. A \emph{fractional flow}
+$x\in\R_{\ge0}^A$ satisfies the given demands if it satisfies the flow
+conservation constraints
+\begin{equation}\label{eq:balance}
+ x(\delta^{\mathrm{in}}(v))-x(\delta^{\mathrm{out}}(v))
+ =\sum_{i=1}^k d_i(\ind_{v=t_i}-\ind_{v=s})
+ \qquad(v\in V).
+\end{equation}
+Here $\ind_C$ denotes the indicator of condition $C$. For distinct
+destination nodes this is equation~(1) of~\cite{MS}. The sum also
+allows several commodities to have the same destination node, in
+which case their demands are added at that node.
+
+Choose an $s$--$t_i$-path $P_i$ for each commodity $i$. The family
+$P=(P_1,\ldots,P_k)$ induces the \emph{unsplittable flow} $y(P)$
+given by
+\[
+ y_a(P):=\sum_{i:\,a\in P_i}d_i\qquad(a\in A).
+\]
+We write $y=y(P)$ when the choice of paths is understood and
+$\chi_Q$ for the incidence vector of a path $Q$. The \emph{support} of $x$
+is $\operatorname{supp}x:=\{a\in A:x_a>0\}$. We say that $y$ is
+\emph{supported on $x$} if $y_a=0$ whenever $x_a=0$. Since all demands
+are positive, this is equivalent to $P_i\subseteq\operatorname{supp}x$
+for every $i$, identifying a path with its arc set.
+
+\subsection{Main results}
+
+Let $\mathcal I_k$ denote the class of instances with $k$ commodities
+and pairwise distinct destination nodes, including the given fractional
+flow $x$. For $I\in\mathcal I_k$ let $\mathcal R(I)$ consist of all
+path families $P$ as above. The simultaneous arc-wise bounds of
+\cite[Conjecture~1]{MS} require
+\begin{equation}\label{eq:both}
+ \exists P\in\mathcal R(I)\quad\forall a\in A,\qquad
+ x_a-d_{\max}\le y_a(P)\le x_a+d_{\max}.
+\end{equation}
+All paths in $D$ are admissible. In particular, a path may use an arc
+of zero flow, pass through another destination node or combine portions
+of different paths in a decomposition of $x$. There are no additional
+capacity or cost constraints.
+
+Define the maximum arc-wise deviation and its minimum over all choices
+of paths by
+\[
+ E_x(P):=\max_{a\in A}|y_a(P)-x_a|,\qquad
+ \Delta(I):=\min_{P\in\mathcal R(I)} E_x(P).
+\]
+The set $A$ is nonempty by~\eqref{eq:balance}. Flow decomposition
+(\lem{lem:decompose}) supplies a path for every commodity, and
+acyclicity ensures that there are only finitely many such paths.
+Thus the minimum is attained. We suppress $I$ when it is clear from
+the context. For a fixed number of commodities, write
+\[
+ W_k:\qquad \forall I\in\mathcal I_k,\quad \Delta(I)\le d_{\max}(I).
+\]
+
+\begin{theorem}[Destination threshold]\label{thm:threshold}
+For $k\ge1$, the simultaneous arc-wise bounds~\eqref{eq:both} are
+guaranteed for all instances with $k$ commodities and pairwise distinct
+destination nodes precisely when $k\le3$. Equivalently,
+$W_k\Longleftrightarrow k\le3$.
+\end{theorem}
+
+The following two theorems establish the threshold. For the positive
+result we can restrict the paths to the support of the fractional flow
+and dispense with the assumption that the destination nodes are distinct.
+
+\begin{theorem}[Three commodities]\label{thm:three}
+Let $x$ be a fractional flow satisfying the demands of three commodities,
+possibly with coincident destination nodes. There exists an unsplittable
+flow $y$ satisfying the same demands such that
+\[
+ x_a-d_{\max}\le y_a\le x_a+d_{\max}\quad(a\in A),\qquad
+ y_a=0\quad\text{whenever }x_a=0 .
+\]
+\end{theorem}
+
+For a counterexample we require a single instance for which
+\[
+ \forall P\in\mathcal R(I)\quad\exists a\in A,\qquad
+ |y_a(P)-x_a|>d_{\max}.
+\]
+The arc and the direction of the violation may depend on $P$.
+
+\begin{theorem}[Four commodities]\label{thm:four}
+There exists an acyclic digraph with four distinct destination nodes,
+demands $(346,346,269,335)$ and a fractional flow $x$ satisfying these
+demands such that $x_a>0$ for every $a\in A$ and $\Delta=347$.
+\end{theorem}
+
+Finally, consider the strict form of~\eqref{eq:both} when exactly one
+commodity has maximum demand. On the same class $\mathcal I_k$ put
+\[
+ U_k:\qquad \forall I\in\mathcal I_k,\quad
+ (\exists!\, i\ \ d_i=d_{\max}(I))\ \Longrightarrow\
+ \Delta(I)<d_{\max}(I).
+\]
+
+\begin{theorem}[Strict arc-wise bounds]\label{thm:strict}
+For each $k\ge1$, the assertions $W_k$ and $U_k$ are equivalent.
+In particular, $U_k$ holds if and only if $k\le3$. For $k\le3$ the
+unsplittable flows in both assertions can be chosen on the support of $x$.
+\end{theorem}
+
+The equivalence is between universal statements at fixed $k$.
+For the implication $W_k\Rightarrow U_k$ we obtain an explicit
+positive margin depending on $x$ and the demands
+(Proposition~\ref{prop:margin}).
+
+\input{introduction}
+\input{events}
+\input{prefix}
+\input{geometry}
+\input{descent}
+\input{companions}
+\input{strict}
+\input{four}
+\input{conclusion}
+\input{verification}
+\clearpage
+\appendix
+\input{support}
+\input{certificate}
+\input{references}
+\end{document}
