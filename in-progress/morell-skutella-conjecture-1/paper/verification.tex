@@ -1,0 +1,66 @@
+\clearpage
+\section{Formal verification}\label{sec:verification}
+
+The Lean declarations \texttt{Msverify.C1.At} and
+\texttt{Msverify.K3.Lead.UniqueStrict} express $W_k$ and $U_k$,
+respectively. Both require an injective destination map.
+In \thm{thm:three} the three commodities may have coincident
+destination nodes. Table~\ref{tab:lean} lists the main declarations.
+
+\begin{table}[!ht]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Declaration after \texttt{Msverify.}\\
+\midrule
+\thm{thm:threshold} & \texttt{DestinationThreshold.weak}\\
+Failure exactly for $k\ge4$ & \texttt{DestinationThreshold.failure}\\
+\thm{thm:three}, including support & \texttt{K3.LastEvent.supported}\\
+\thm{thm:four}, including attainment & \texttt{Sharper.witness}\\
+Proposition~\ref{prop:margin}, $\delta$ from~\eqref{eq:margin} & \texttt{K3.Lead.margin} as used in \texttt{K3.Lead.strict}\\
+\thm{thm:strict}, equivalence & \texttt{K3.Lead.equivalence}\\
+\thm{thm:strict}, count & \texttt{DestinationThreshold.strict}\\
+\bottomrule
+\end{tabular}
+\caption{Lean declarations for the main results.}\label{tab:lean}
+\end{table}
+
+\casehead{Three commodities}
+The formal proof uses the same two inductions. Events are stored in
+reverse chronological order. Thus a prefix $P$ followed by a suffix
+$S$ is represented by \texttt{S ++ P}, with both lists reversed.
+For integer flows, deviation $<q+1$ is equivalent to deviation $\le q$.
+The predicates \texttt{Available} and \texttt{Hit} correspond to
+$\av_P$ and $\hit_S$, respectively. Only the latter includes a choice
+between the two orders of the heavy tokens.
+
+\casehead{Four commodities}
+The proof of \texttt{Sharper.witness} in \texttt{SharperFour.lean}
+constructs $P,Q$ using \mbox{\texttt{chain false 140}} and
+\mbox{\texttt{chain true 207}}. It establishes both bounds on $\Delta$
+for the same instance. The projection \texttt{DestinationThreshold.four}
+gives the counterexample used in \sect{sec:end}.
+
+\casehead{Reproduction}
+The \texttt{proofs} directory contains the Lean sources for this paper.
+The module \texttt{Msverify.Question} defines the flow model, and
+\texttt{Msverify.DestinationThreshold} combines the three-commodity
+theorem with the four-commodity example. The toolchain and package
+manifest specify Lean 4.32.1 and Mathlib at revision
+\texttt{520045ab14e2}.
+
+With Elan installed, run the following commands from the
+\texttt{proofs} directory.
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Msverify.lean
+\end{verbatim}
+The first command obtains the compiled dependencies. The second
+builds the proofs. The last command prints the axioms used by the
+principal results. These are \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. To replay the proof terms in a fresh Lean
+kernel environment after the build, run
+\begin{verbatim}
+lake env leanchecker --fresh -v Msverify
+\end{verbatim}

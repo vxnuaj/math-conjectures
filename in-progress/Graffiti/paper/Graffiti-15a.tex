@@ -1,0 +1,101 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[headheight=0pt,headsep=0pt,hmargin=0.925in,top=0.785in,bottom=1.12in,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{18,59,109}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue,
+  pdftitle={Conjugacy classes and a solvability test}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\title{Conjugacy classes and a solvability test}
+\date{December 14, 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \null\vskip 1.5em
+  \begin{center}
+    {\LARGE \@title\par}
+    \vskip 1em
+    {\large \@date\par}
+  \end{center}
+  \vskip 1em}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The group $A_5\times S_3$ satisfies the numerical hypothesis in Graffiti 15(a) strictly and has a nonsolvable quotient. Replacing $S_3$ by an odd dihedral group shows why changing the two numerical coefficients cannot suffice.
+\end{abstract}
+
+\section{Introduction}
+For a finite group $H$, write $k(H)$ for its number of conjugacy classes and $Z(H)$ for its center. Davila's Conjecture~15(a) \cite[Section 6.2]{davila} asks whether
+\begin{equation}\label{eq:criterion}
+ k(H)\ \ge\ \frac{|Z(H)|}{4}+\frac34\sqrt{|Z(H)|\,|H|}
+ \quad\Longrightarrow\quad H\text{ is solvable}.
+\end{equation}
+Dividing by $|H|$ gives the equivalent formulation in terms of commuting probability. Indeed, summing the orders of the centralizers over one conjugacy class gives $|H|$ by orbit--stabilizer. Summing over all classes counts the commuting ordered pairs.
+
+\subsection{A nonsolvable product}
+\begin{theorem}
+For $G=A_5\times S_3$ one has $|G|=360$, $|Z(G)|=1$ and $k(G)=15$. The group satisfies the hypothesis of \eqref{eq:criterion} and is nonsolvable.
+\end{theorem}
+
+\section{Counting the classes}
+The following table accounts for every element of both factors. We suppress fixed points and write $r=(1\,2\,3\,4\,5)$.
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Factor & Representative & Centralizer order & Class size\\
+\midrule
+$A_5$ & identity & 60 & 1\\
+ & $(1\,2)(3\,4)$ & 4 & 15\\
+ & $(1\,2\,3)$ & 3 & 20\\
+ & $r$ & 5 & 12\\
+ & $r^2$ & 5 & 12\\
+\midrule
+$S_3$ & identity & 6 & 1\\
+ & $(1\,2)$ & 2 & 3\\
+ & $(1\,2\,3)$ & 3 & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+In $S_5$ the centralizer of the double transposition may interchange its two pairs and swap within each pair, giving $2\cdot2^2=8$ choices. A permutation commuting with the three-cycle acts as a power of it on its support and may interchange its fixed points, giving six choices. Both centralizers contain odd permutations, so passage to $A_5$ halves their orders.
+
+\subsection{The two classes of five-cycles}
+A permutation commuting with $r$ is determined by the image of a single letter. The five powers of $r$ therefore exhaust its centralizer, and all are even. Identify the letters with residues modulo five, with $r$ acting by addition of one. Multiplication by two conjugates $r$ to $r^2$ and is a four-cycle on the nonzero residues. It is odd, and every other conjugator differs from it by a power of $r$. Thus $r$ and $r^2$ lie in different $A_5$ classes. The listed sizes sum to 60. Cycle types in $S_3$ give its three rows directly.
+
+\begin{proof}[Proof of the theorem]
+Conjugation in a direct product acts independently on the two factors, so the class counts multiply. Only the identity class in each factor has size one. Thus $k(G)=5\cdot3=15$ and the product has trivial center. The inequality is strict since
+\[
+ 4k(G)-1=59>3\sqrt{360},\qquad 59^2=3481>3240.
+\]
+For completeness, a normal subgroup of $A_5$ is a union of classes containing the identity. Adding one to a nonempty proper subsum of $12,12,15,20$ gives one of
+$13,16,21,25,28,33,36,40,45,48$. None divides 60. Thus $A_5$ is simple. The three-cycles $(1\,2\,3)$ and $(1\,2\,4)$ do not commute, so the derived subgroup is nontrivial and hence all of $A_5$. The first projection maps $G$ onto $A_5$. A solvable group has solvable quotients, which proves the assertion.
+\end{proof}
+
+\section{An obstruction to every fixed pair of coefficients}
+For odd $m\ge3$, let $D_{2m}$ have order $2m$, with rotation $r$ and reflection $s$. Rotations form the identity class and $(m-1)/2$ inverse pairs. Conjugating $r^js$ by $r^i$ adds $2i$ to $j$, so all reflections are conjugate. Only the identity is central. Consequently the nonsolvable group $G_m=A_5\times D_{2m}$ has
+\begin{equation}\label{eq:family}
+ |G_m|=120m,\qquad |Z(G_m)|=1,\qquad k(G_m)=5(m+3)/2.
+\end{equation}
+The original threshold holds strictly throughout, since
+$(10m+29)^2-1080m=(10m-25)^2+216>0$.
+For arbitrary real $a,b$, expanding $(60b-\sqrt{120m})^2\ge0$ gives $b\sqrt{120m}\le30b^2+m$. For every such odd $m>a+30b^2$ we get
+\[
+ a|Z(G_m)|+b\sqrt{|Z(G_m)|\,|G_m|}<2m<k(G_m).
+\]
+
+\paragraph{Formal verification.} In the Lean namespace \texttt{GraffitiCounterexample}, the proofs of \texttt{negation}, \texttt{family} and \texttt{arbitrary\_coefficients} use counts of commuting pairs to obtain the class counts.
+
+\begin{thebibliography}{9}
+\bibitem{davila}
+R. Davila. \href{https://doi.org/10.21203/rs.3.rs-8493329/v1}{\emph{Graffiti$^3$: Compact Theory Libraries for Automated Mathematical Discovery}}. Research Square, version 1, 2026, Section 6.2 and Appendix C.
+\end{thebibliography}
+
+\end{document}

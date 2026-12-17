@@ -1,0 +1,59 @@
+\newpage
+\section{Classification and open questions}\label{sec:end}
+
+It remains to extend the two results for three and four commodities
+to an arbitrary number of distinct destination nodes.
+
+\begin{lemma}[Monotonicity]\label{lem:pad}
+If $W_k$ fails for some $k\ge1$, then $W_j$ fails for every $j>k$.
+\end{lemma}
+\begin{proof}
+Given a counterexample for $k$ commodities, add a new destination
+node $t_{k+1}$ and a single arc $(s,t_{k+1})$. Set $d_{k+1}=d_1$
+and assign flow $d_1$ to the new arc. This preserves acyclicity
+and the maximum demand. The increase in supply at $s$ equals the
+demand at $t_{k+1}$, and the remaining conservation constraints
+are unchanged.
+
+No path to an original destination node can use the new arc.
+Conversely, the path to $t_{k+1}$ must consist of this arc alone,
+since a longer path would revisit $s$. Thus every unsplittable flow
+for the enlarged instance restricts to one for the original instance
+with the same deviations on all original arcs. Iterating the
+construction proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of \thm{thm:threshold} and the classification in
+\thm{thm:strict}]
+By \lem{lem:pad}, a counterexample with one or two commodities
+would yield one with three, contradicting \thm{thm:three}.
+The instance of \thm{thm:four} violates~\eqref{eq:both} since
+$347>346$. Applying \lem{lem:pad} again gives a counterexample for
+every $k\ge4$. Together with the equivalence in \sect{sec:strict}
+we obtain, for pairwise distinct destination nodes,
+\[
+ \forall k\ge1,\qquad W_k\quad\Longleftrightarrow\quad
+ U_k\quad\Longleftrightarrow\quad k\le3 .
+\]
+The assertions about support follow from \lem{lem:support} and
+Proposition~\ref{prop:margin}. Two commodities in \thm{thm:four}
+have demand $346$. It is the perturbation in \sect{sec:strict} that
+yields a counterexample with a unique maximum demand.
+\end{proof}
+
+\casehead{Strict bounds for equal maximum demands}
+For three commodities with $d_1=d_2>d_3>0$, does there always exist
+an unsplittable flow $y$ satisfying $|y_a-x_a|<d_{\max}$ for every
+arc $a$? The margin in~\eqref{eq:margin} vanishes in this case,
+and~\eqref{eq:extra} allows equality at an event of cardinality $b$.
+The strict bound for these demands remains open.
+
+\casehead{Maximum relative deviation for four commodities}
+Theorem~\ref{thm:four} gives the lower bound
+\[
+ \sup_{I\in\mathcal I_4}\frac{\Delta(I)}{d_{\max}(I)}
+ \ \ge\ \frac{347}{346}.
+\]
+The exact value of this supremum remains open. The existence proofs
+above give neither an online guarantee nor a bound on the running
+time of a rounding algorithm.

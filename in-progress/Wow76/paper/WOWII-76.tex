@@ -1,0 +1,105 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[headheight=0pt,headsep=0pt,hmargin=0.925in,top=0.785in,bottom=1.12in,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{18,59,109}
+\hypersetup{colorlinks=true,citecolor=linkblue,linkcolor=linkblue,urlcolor=linkblue,
+  pdftitle={Many triangle maximizers, small induced trees}}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\title{Many triangle maximizers, small induced trees}
+\date{December 14, 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \null\vskip 1.5em
+  \begin{center}
+    {\LARGE \@title\par}
+    \vskip 1em
+    {\large \@date\par}
+  \end{center}
+  \vskip 1em}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A graph on twenty vertices has the same triangle count at every vertex, yet its largest induced tree has order six. We give the exact count behind the failure of WOW II 76 and explain why even high vertex connectivity allows the ratio in the proposed bound to grow without limit.
+\end{abstract}
+
+\section{Introduction}
+For a finite connected simple graph $G$ of order $n\ge2$, let $t(G)$ be the maximum order of an induced tree. Let $\tau(v)$ count unordered triangles through $v$ and put
+\begin{equation}\label{eq:parameters}
+ m(G)=|\{v:\tau(v)=\max_w\tau(w)\}|,\qquad
+ d(G)=\left\lfloor 2|E(G)|/n\right\rfloor.
+\end{equation}
+DeLaVi\~na's Conjecture~76 \cite{wow} asks whether a large number of vertices tying for the most triangles forces a large induced tree. In the notation above the proposed bound is
+\begin{equation}\label{eq:bound}
+ t(G)\ge \frac{m(G)}{d(G)}.
+\end{equation} Here $d(G)>0$, so multiplying by the denominator preserves the proposed inequality.
+
+\subsection{The counterexample}
+\begin{theorem}
+There is a connected graph $G$ with $t(G)=6$, $d(G)=3$ and $m(G)=20$.
+\end{theorem}
+
+\section{Five cliques and four bridges}
+On labels $0,\ldots,19$ make each block $B_i=\{4i,4i+1,4i+2,4i+3\}$ a clique, for $0\le i\le4$. Join $i-1$ to $4i$ for $1\le i\le4$. There are no other edges. The four bridges connect all blocks.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,thick,every node/.style={font=\small}]
+\foreach \i/\x/\y in {0/0/0,1/-3.3/1,2/3.3/1,3/-3.3/-1,4/3.3/-1}{
+ \begin{scope}[shift={(\x,\y)}]
+ \foreach \j/\a/\b in {0/-.62/.45,1/.62/.45,2/-.62/-.45,3/.62/-.45}
+   \coordinate (v\i\j) at (\a,\b);
+ \foreach \j/\k in {0/1,0/2,0/3,1/2,1/3,2/3}
+   \draw[black!48] (v\i\j)--(v\i\k);
+ \foreach \j in {0,1,2,3}\fill[black] (v\i\j) circle (2.2pt);
+ \end{scope}}
+\foreach \i/\j/\k in {1/0/1,2/1/0,3/2/3,4/3/2}
+  \draw[black,line width=1.5pt] (v0\j)--(v\i\k);
+\draw[black,line width=1.5pt] (v10)--(v11) (v00)--(v01) (v20)--(v21);
+\foreach \p/\v in {10/5,11/4,00/0,01/1,20/8,21/9}
+  \node[above=2pt,text=black] at (v\p) {\v};
+\end{tikzpicture}
+\caption{The six labeled vertices give the path $5,4,0,1,8,9$.}\label{fig:example}
+\end{figure}
+
+Every triangle stays within one block. Each vertex belongs to $\binom32=3$ triangles, so all twenty vertices maximize $\tau$. The graph has $5\binom42+4=34$ edges, giving $d(G)=\lfloor68/20\rfloor=3$.
+
+\subsection{Why six is exact}
+\begin{proof}
+Let $S$ induce a tree. Three vertices in one block would induce a triangle. Hence each block contributes at most two vertices.
+
+If $S$ misses $B_0$, its connectedness confines it to one outer block. Otherwise, for each occupied outer block $B_i$, take a path in $G[S]$ to $B_0$. Its first edge leaving $B_i$ must be $\{4i,i-1\}$. In particular $i-1$ lies in $S$. These central endpoints are different for different outer blocks. At most two of them can be selected, so at most two outer blocks occur. Consequently
+\[
+ |S|\le 2+2+2=6.
+\]
+Conversely, the six labeled vertices in Figure~\ref{fig:example} induce precisely the five consecutive edges of a path. Its three pairs within blocks contribute one edge each, and the only cross edges among these vertices are $4$--$0$ and $1$--$8$. Thus $t(G)=6$. Together with the counts above this gives $d(G)t(G)=18<20=m(G)$.
+\end{proof}
+
+\section{A family with prescribed connectivity}
+For every $r\ge2$ we can remove the dependence on bridges. Fix integers $r\ge1$, $k\ge2$ and set $q=rk$. Take one central $K_q$ and $k$ disjoint outer copies of $K_q$. Partition the central vertices into $k$ groups of size $r$. For each group add a matching of size $r$ to distinct vertices of its own outer clique.
+
+Deleting fewer than $r$ vertices leaves each clique connected and nonempty. At least one matching edge survives at every attachment, so the graph is $r$-vertex-connected. The cross edges form a matching and no two outer cliques touch, so no new triangle appears. Thus
+\[
+ m=q(k+1),\qquad d=\left\lfloor q-1+\frac{2}{k+1}\right\rfloor=q-1.
+\]
+Each occupied outer clique still requires a distinct selected central vertex whenever the center is occupied. The same upper bound of six follows. For equality, choose two central vertices from different groups, their matched partners and one unmatched vertex in each of those outer cliques. The six vertices induce a path. For $r=1$ this recovers the original family. For every fixed $r$, the ratio $m/(dt)=q(k+1)/(6(q-1))$ is unbounded as $k$ grows.
+
+\paragraph{Formal verification.} The Lean theorem \texttt{Wow76.counterexample} checks the twenty-vertex graph. The family with prescribed connectivity is a written extension.
+
+\begin{thebibliography}{9}
+\bibitem{wow}
+E. DeLaVi\~na. \href{https://www.uhd.edu/academics/sciences/mathematics-statistics/wowii/}{\emph{Written on the Wall II}}. University of Houston--Downtown, Conjecture~76, definitions 48 and 51.
+\end{thebibliography}
+
+\end{document}
