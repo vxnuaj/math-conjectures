@@ -1,4 +1,4 @@
-# Resistance and graph minors
+# Resistance and graph minors (under review)
 
 [All papers](../README.md)
 

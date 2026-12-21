@@ -1,4 +1,4 @@
-# Cube covers and hypergraph products
+# Cube covers and hypergraph products (under review)
 
 [All papers](../README.md)
 

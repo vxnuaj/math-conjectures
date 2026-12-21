@@ -1,4 +1,4 @@
-# Finite Khintchine inequalities
+# Finite Khintchine inequalities (under review)
 
 [All papers](../README.md)
 

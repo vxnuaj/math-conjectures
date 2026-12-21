@@ -1,4 +1,4 @@
-# Colorful Ferrers inequalities
+# Colorful Ferrers inequalities (under review)
 
 [All papers](../README.md)
 
