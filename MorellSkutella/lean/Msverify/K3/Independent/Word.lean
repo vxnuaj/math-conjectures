@@ -1,0 +1,232 @@
+/- An acyclic graph encoding an arbitrary finite list of events. -/
+import Msverify.K3.Independent.History
+
+namespace Msverify.K3.Word
+
+open Finset Forward
+
+inductive Vertex (Ω : Type*) (n : ℕ)
+  | source
+  | sink (j : Fin 3)
+  | enter (m : Fin n)
+  | leave (m : Fin n)
+  | stay (m : Fin n) (i : Ω)
+  deriving DecidableEq, Fintype
+
+open Vertex
+
+abbrev Arc (Ω : Type*) (n : ℕ) := (Fin (n+1) × Ω) ⊕ Fin n
+
+variable {Ω : Type*} {n : ℕ} [DecidableEq Ω] (E : Fin n → Finset Ω) (t : Ω → Fin 3)
+
+abbrev strand (m : Fin (n+1)) (i : Ω) : Arc Ω n := .inl (m,i)
+abbrev gate (m : Fin n) : Arc Ω n := .inr m
+
+def tail : Arc Ω n → Vertex Ω n
+  | .inl (j,i) => Fin.lastCases source
+      (fun m => if i ∈ E m then leave m else stay m i) j
+  | .inr m => enter m
+
+def head : Arc Ω n → Vertex Ω n
+  | .inl (j,i) => Fin.cases (sink (t i))
+      (fun m => if i ∈ E m then enter m else stay m i) j
+  | .inr m => leave m
+
+def level : Vertex Ω n → ℕ
+  | source => 0
+  | sink _ => 2*n+1
+  | enter m => 2*(n-1-m.val)+1
+  | leave m => 2*(n-1-m.val)+2
+  | stay m _ => 2*(n-1-m.val)+2
+
+theorem ranked : IsRankedDAG (tail E) (head E t) := by
+  refine ⟨level,?_⟩
+  rintro (⟨j,i⟩|m)
+  · have hl : level (tail E (strand j i)) = 2*(n-j.val) := by
+      induction j using Fin.lastCases with
+      | last => simp [tail,level]
+      | cast m =>
+        simp only [tail,Fin.lastCases_castSucc,Fin.val_castSucc]
+        split <;> simp only [level] <;> omega
+    have hr : 2*(n-j.val) < level (head E t (strand j i)) := by
+      induction j using Fin.cases with
+      | zero => simp [head,level]
+      | succ m =>
+        simp only [head,Fin.cases_succ,Fin.val_succ]
+        split <;> simp only [level] <;> omega
+    exact hl.trans_lt hr
+  simp [tail,head,level]
+
+variable [Fintype Ω] {M : Type*} [AddCommGroup M] (y : Arc Ω n → M)
+
+/-- Separate the interstage arcs and the event arcs. -/
+theorem balance (v : Vertex Ω n) :
+    div (tail E) (head E t) y v =
+    (((∑ m : Fin n, ∑ i, if (if i ∈ E m then leave m else stay m i) = v
+      then y (strand m.castSucc i) else 0) +
+      (∑ i, if source = v then y (strand (Fin.last n) i) else 0)) +
+      (∑ m : Fin n, if enter m = v then y (gate m) else 0)) -
+    (((∑ i, if sink (t i) = v then y (strand 0 i) else 0) +
+      (∑ m : Fin n, ∑ i, if (if i ∈ E m then enter m else stay m i) = v
+        then y (strand m.succ i) else 0)) +
+      (∑ m : Fin n, if leave m = v then y (gate m) else 0)) := by
+  simp only [div,sum_filter,Fintype.sum_sum_type,Fintype.sum_prod_type]
+  conv_lhs =>
+    lhs
+    lhs
+    rw [Fin.sum_univ_castSucc]
+  conv_lhs =>
+    rhs
+    lhs
+    rw [Fin.sum_univ_succ]
+  simp only [tail,head,gate,strand,Fin.lastCases_castSucc,Fin.lastCases_last,
+    Fin.cases_succ,Fin.cases_zero]
+  rfl
+
+theorem div_source :
+    div (tail E) (head E t) y source = ∑ i, y (strand (Fin.last n) i) := by
+  simp [balance,ite_eq_iff]
+
+theorem div_sink (j : Fin 3) :
+    div (tail E) (head E t) y (sink j) = -∑ i, if t i = j then y (strand 0 i) else 0 := by
+  simp [balance,ite_eq_iff]
+
+theorem div_enter (m : Fin n) :
+    div (tail E) (head E t) y (enter m) = y (gate m) - ∑ i ∈ E m, y (strand m.succ i) := by
+  simp [balance,ite_eq_iff,ite_and]
+
+theorem div_leave (m : Fin n) :
+    div (tail E) (head E t) y (leave m) =
+      (∑ i ∈ E m, y (strand m.castSucc i)) - y (gate m) := by
+  simp [balance,ite_eq_iff,ite_and]
+
+theorem div_pass (m : Fin n) (j : Ω) :
+    div (tail E) (head E t) y (stay m j) =
+      if j ∈ E m then 0 else y (strand m.castSucc j) - y (strand m.succ j) := by
+  have aux (k : Fin n) (f : Ω → M) :
+      (∑ i, if i ∈ E k then 0 else if k = m then if i = j then f i else 0 else 0) =
+        if k = m then (if j ∈ E k then 0 else f j) else 0 := by
+    rw [sum_eq_single j]
+    · by_cases h : k = m <;> simp [h]
+    · intro i _ hne
+      simp [hne]
+    · simp
+  simp [balance,ite_eq_iff,ite_and,aux]
+  split <;> simp
+
+noncomputable def mass (p : Ω → ℝ) : Arc Ω n → ℝ
+  | .inl (_,i) => p i
+  | .inr m => ∑ i ∈ E m, p i
+
+theorem equation (p : Ω → ℝ) (d : Fin 3 → ℝ)
+    (hp : ∀ i, 0 ≤ p i)
+    (ht : ∀ j, (∑ i, if t i = j then p i else 0) = d j) :
+    C1.EquationOne (tail E) (head E t) source sink d (mass E p) := by
+  refine ⟨?_,?_,?_,?_⟩
+  · rintro (⟨m,i⟩|m)
+    · exact hp i
+    exact sum_nonneg (fun i _ => hp i)
+  · intro j
+    rw [div_sink,neg_neg]
+    exact ht j
+  · rw [div_source]
+    have he : ∑ i, p i = ∑ j, d j := by
+      simp_rw [← ht]
+      rw [sum_comm]
+      simp
+    exact congrArg Neg.neg he
+  intro v hn hh
+  cases v with
+  | source => exact (hn rfl).elim
+  | sink j => exact (hh j rfl).elim
+  | enter m => rw [div_enter]; simp [mass]
+  | leave m => rw [div_leave]; simp [mass]
+  | stay m i => rw [div_pass]; simp [mass]
+
+variable {E t} {j : Fin 3}
+abbrev Track (E : Fin n → Finset Ω) (t : Ω → Fin 3) (j : Fin 3) :=
+  DirectedPath (tail E) (head E t) source (sink j)
+
+theorem in_gate (q : Track E t j) (m : Fin n) :
+    ∑ i ∈ E m, q.flow (strand m.succ i) = q.flow (gate m) := by
+  have he := DirectedPath.div_flow (tail E) (head E t) q (enter m)
+  rw [div_enter] at he
+  simp [endpointBalance] at he
+  omega
+
+theorem out_gate (q : Track E t j) (m : Fin n) :
+    ∑ i ∈ E m, q.flow (strand m.castSucc i) = q.flow (gate m) := by
+  have he := DirectedPath.div_flow (tail E) (head E t) q (leave m)
+  rw [div_leave] at he
+  simp [endpointBalance] at he
+  omega
+
+theorem idle (q : Track E t j) (m : Fin n) (i : Ω) (hi : i ∉ E m) :
+    q.flow (strand m.castSucc i) = q.flow (strand m.succ i) := by
+  have he := DirectedPath.div_flow (tail E) (head E t) q (stay m i)
+  rw [div_pass,if_neg hi] at he
+  simp [endpointBalance] at he
+  omega
+
+theorem total (q : Track E t j) (l : Fin (n+1)) :
+    ∑ i, q.flow (strand l i) = 1 := by
+  induction l using Fin.reverseInduction with
+  | last =>
+    have he := DirectedPath.div_flow (tail E) (head E t) q source
+    rw [div_source] at he
+    simpa [endpointBalance] using he
+  | cast m ih =>
+    rw [← sum_add_sum_compl (E m)] at ih ⊢
+    rw [in_gate] at ih
+    rw [out_gate,← ih]
+    congr 1
+    exact sum_congr rfl fun i hi => idle q m i (mem_compl.mp hi)
+
+theorem picked (q : Track E t j) (l : Fin (n+1)) :
+    ∃ i : Ω, ∀ a, q.flow (strand l a) = if a = i then (1:ℤ) else 0 := by
+  have he := total q l
+  obtain ⟨i,_,hi⟩ := exists_ne_zero_of_sum_ne_zero (f := fun i => q.flow (strand l i))
+    (s := univ) (by rw [he]; decide)
+  have hone := (q.flow_eq_zero_or_one (strand l i)).resolve_left hi
+  refine ⟨i,fun a => ?_⟩
+  split
+  · subst a
+    exact hone
+  rename_i hn
+  have hle := sum_le_sum_of_subset_of_nonneg (f := fun i => q.flow (strand l i))
+    (subset_univ {a,i}) (fun i _ _ => q.flow_nonneg _)
+  rw [sum_pair hn,he,hone] at hle
+  have := q.flow_nonneg (strand l a)
+  omega
+
+theorem trace (q : Track E t j) :
+    ∃ f : Fin (n+1) → Ω, t (f 0) = j ∧
+      (∀ m : Fin n, Exchange (E m) (f m.succ) (f m.castSucc)) ∧
+      ∀ m : Fin n, q.flow (gate m) = if f m.succ ∈ E m then 1 else 0 := by
+  choose f hf using picked q
+  refine ⟨f,?_,?_,?_⟩
+  · have he := DirectedPath.div_flow (tail E) (head E t) q (sink j)
+    rw [div_sink] at he
+    have eq (i) : (if t i = j then q.flow (strand 0 i) else 0) =
+        if i = f 0 then (if t (f 0) = j then (1:ℤ) else 0) else 0 := by
+      rw [hf]
+      by_cases h : i = f 0 <;> simp [h]
+    simp only [eq,sum_ite_eq',mem_univ,if_true,endpointBalance] at he
+    by_contra hn
+    simp [hn] at he
+  · intro m
+    by_cases hn : f m.succ = f m.castSucc
+    · exact Or.inl hn
+    right
+    constructor
+    · by_contra h
+      have he := idle q m (f m.succ) h
+      simp [hf,hn] at he
+    by_contra h
+    have he := idle q m (f m.castSucc) h
+    simp [hf,Ne.symm hn] at he
+  · intro m
+    rw [← in_gate]
+    simp [hf]
+
+end Msverify.K3.Word

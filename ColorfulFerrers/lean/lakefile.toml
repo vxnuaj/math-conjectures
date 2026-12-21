@@ -1,0 +1,31 @@
+name = "colorfulFerrers"
+defaultTargets = ["Ferrers", "Extension", "Repair", "Compression", "Pivot", "Signed", "Enumeration", "Bipartite", "Completion"]
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "520045ab14e26149ee970e2e617ca04b09bde5d6"
+[[lean_lib]]
+name = "Ferrers"
+
+[[lean_lib]]
+name = "Extension"
+
+[[lean_lib]]
+name = "Repair"
+
+[[lean_lib]]
+name = "Compression"
+[[lean_lib]]
+name = "Pivot"
+
+[[lean_lib]]
+name = "Signed"
+
+[[lean_lib]]
+name = "Enumeration"
+
+[[lean_lib]]
+name = "Bipartite"
+
+[[lean_lib]]
+name = "Completion"

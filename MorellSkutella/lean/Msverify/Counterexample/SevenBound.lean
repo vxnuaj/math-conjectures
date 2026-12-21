@@ -1,0 +1,397 @@
+/- Arc consistency over finite domains. The proof tree has four leaves. -/
+import Msverify.Counterexample.SevenLoads
+
+namespace Msverify.Seven
+
+abbrev Local := Fin 75
+def aim (i : Local) : ℕ := ref (i.castLE (by decide))
+def accepts (r u : ℕ) : Prop := u ∈ allowed ∧ u ≤ r + 92 ∧ r ≤ u + 92
+
+structure Rules (z : Local → ℕ) : Prop where
+  inRange : ∀ i, accepts (aim i) (z i)
+  zero : z 0 = 92
+  one : z 1 = 92
+  two : z 2 = 92
+  three : z 3 = 74
+  e0 : z 9 = z 0 + z 8
+  e1 : z 1 = z 7 + z 6
+  e2 : z 2 = z 11 + z 10
+  e3 : z 3 = z 5 + z 4
+  e4 : z 14 = z 4 + z 13
+  e5 : z 8 = z 5 + z 7
+  e6 : z 17 = z 6 + z 16
+  e7 : z 18 = z 9 + z 15
+  e8 : z 10 = z 13 + z 12
+  e9 : z 21 = z 11 + z 20
+  e10 : z 29 = z 12 + z 28
+  e11 : z 14 = z 16 + z 15
+  e12 : z 17 = z 25 + z 24
+  e13 : z 18 = z 20 + z 19
+  e14 : z 19 = z 37 + z 36
+  e15 : z 21 = z 23 + z 22
+  e16 : z 26 = z 22 + z 25
+  e17 : z 33 = z 23 + z 32
+  e18 : z 38 = z 24 + z 37
+  e19 : z 26 = z 28 + z 27
+  e20 : z 27 = z 31 + z 30
+  e21 : z 32 = z 29 + z 31
+  e22 : z 41 = z 30 + z 40
+  e23 : z 33 = z 35 + z 34
+  e24 : z 34 = z 43 + z 42
+  e25 : z 59 = z 35 + z 58
+  e26 : z 36 = z 49 + z 48
+  e27 : z 38 = z 40 + z 39
+  e28 : z 44 = z 39 + z 43
+  e29 : z 53 = z 41 + z 52
+  e30 : z 42 = z 46 + z 45
+  e31 : z 47 = z 44 + z 46
+  e32 : z 63 = z 45 + z 62
+  e33 : z 50 = z 47 + z 49
+  e34 : z 54 = z 48 + z 53
+  e35 : z 50 = z 52 + z 51
+  e36 : z 51 = z 58 + z 57
+  e37 : z 54 = z 56 + z 55
+  e38 : z 62 = z 55 + z 61
+  e39 : z 68 = z 56 + z 67
+  e40 : z 57 = z 65 + z 64
+  e41 : z 59 = z 61 + z 60
+  e42 : z 72 = z 60 + z 71
+  e43 : z 63 = z 70 + z 69
+  e44 : z 64 = z 67 + z 66
+  e45 : z 73 = z 65 + z 72
+  e46 : z 74 = z 66 + z 73
+  e47 : z 71 = z 68 + z 70
+
+variable {a b c : ℕ} {A B C T : List ℕ}
+
+theorem admit {x : ℕ} (h : accepts x a)
+    (w : ∀ i ∈ allowed, i ≤ x + 92 → x ≤ i + 92 → i ∈ T) : a ∈ T :=
+  w a h.1 h.2.1 h.2.2
+
+theorem leftStep (eq : a = b + c) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C)
+    (w : ∀ u ∈ A, ∀ v ∈ B, ∀ r ∈ C, u = v + r → u ∈ T) : a ∈ T :=
+  w a ha b hb c hc eq
+
+theorem midStep (eq : a = b + c) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C)
+    (w : ∀ u ∈ A, ∀ v ∈ B, ∀ r ∈ C, u = v + r → v ∈ T) : b ∈ T :=
+  w a ha b hb c hc eq
+
+theorem rightStep (eq : a = b + c) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C)
+    (w : ∀ u ∈ A, ∀ v ∈ B, ∀ r ∈ C, u = v + r → r ∈ T) : c ∈ T :=
+  w a ha b hb c hc eq
+
+theorem clash (eq : a = b + c) (ha : a ∈ A) (hb : b ∈ B) (hc : c ∈ C)
+    (w : ∀ u ∈ A, ∀ v ∈ B, ∀ r ∈ C, u = v + r → False) : False :=
+  w a ha b hb c hc eq
+
+theorem divide (h : a ∈ [b,c]) : a ∈ [b] ∨ a ∈ [c] := by simpa using h
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 5000 in
+theorem contradiction (z : Local → ℕ) (r : Rules z) : False := by
+  have h0 : z 0 ∈ [92] := by simp [r.zero]
+  have h1 : z 1 ∈ [92] := by simp [r.one]
+  have h2 : z 2 ∈ [92] := by simp [r.two]
+  have h3 : z 3 ∈ [74] := by simp [r.three]
+  have h4 : z 4 ∈ [0,74,92] := admit (r.inRange 4) (by decide +kernel)
+  have h5 : z 5 ∈ [0,74,92] := admit (r.inRange 5) (by decide +kernel)
+  have h6 : z 6 ∈ [0,74,92] := admit (r.inRange 6) (by decide +kernel)
+  have h7 : z 7 ∈ [0,74,92,148] := admit (r.inRange 7) (by decide +kernel)
+  have h8 : z 8 ∈ [74,92,148,166,184] := admit (r.inRange 8) (by decide +kernel)
+  have h9 : z 9 ∈ [74,92,148,166,184] := admit (r.inRange 9) (by decide +kernel)
+  have h10 : z 10 ∈ [0,74,92,148,166] := admit (r.inRange 10) (by decide +kernel)
+  have h11 : z 11 ∈ [0,74,92] := admit (r.inRange 11) (by decide +kernel)
+  have h12 : z 12 ∈ [0,74,92] := admit (r.inRange 12) (by decide +kernel)
+  have h13 : z 13 ∈ [0,74,92] := admit (r.inRange 13) (by decide +kernel)
+  have h14 : z 14 ∈ [74,92,148,166,184] := admit (r.inRange 14) (by decide +kernel)
+  have h15 : z 15 ∈ [0,74,92] := admit (r.inRange 15) (by decide +kernel)
+  have h16 : z 16 ∈ [0,74,92,148] := admit (r.inRange 16) (by decide +kernel)
+  have h17 : z 17 ∈ [0,74,92,148,166] := admit (r.inRange 17) (by decide +kernel)
+  have h18 : z 18 ∈ [74,92,148,166,184,240] := admit (r.inRange 18) (by decide +kernel)
+  have h19 : z 19 ∈ [0,74,92,148,166] := admit (r.inRange 19) (by decide +kernel)
+  have h20 : z 20 ∈ [0,74,92,148,166] := admit (r.inRange 20) (by decide +kernel)
+  have h21 : z 21 ∈ [0,74,92,148,166] := admit (r.inRange 21) (by decide +kernel)
+  have h22 : z 22 ∈ [0,74,92] := admit (r.inRange 22) (by decide +kernel)
+  have h23 : z 23 ∈ [0,74,92] := admit (r.inRange 23) (by decide +kernel)
+  have h24 : z 24 ∈ [0,74,92] := admit (r.inRange 24) (by decide +kernel)
+  have h25 : z 25 ∈ [0,74,92] := admit (r.inRange 25) (by decide +kernel)
+  have h26 : z 26 ∈ [74,92,148,166,184] := admit (r.inRange 26) (by decide +kernel)
+  have h27 : z 27 ∈ [0,74,92,148] := admit (r.inRange 27) (by decide +kernel)
+  have h28 : z 28 ∈ [0,74,92] := admit (r.inRange 28) (by decide +kernel)
+  have h29 : z 29 ∈ [0,74,92] := admit (r.inRange 29) (by decide +kernel)
+  have h30 : z 30 ∈ [0,74,92] := admit (r.inRange 30) (by decide +kernel)
+  have h31 : z 31 ∈ [0,74,92] := admit (r.inRange 31) (by decide +kernel)
+  have h32 : z 32 ∈ [0,74,92,148,166] := admit (r.inRange 32) (by decide +kernel)
+  have h33 : z 33 ∈ [74,92,148,166,184] := admit (r.inRange 33) (by decide +kernel)
+  have h34 : z 34 ∈ [74,92,148,166,184] := admit (r.inRange 34) (by decide +kernel)
+  have h35 : z 35 ∈ [0,74,92] := admit (r.inRange 35) (by decide +kernel)
+  have h36 : z 36 ∈ [0,74,92] := admit (r.inRange 36) (by decide +kernel)
+  have h37 : z 37 ∈ [0,74,92] := admit (r.inRange 37) (by decide +kernel)
+  have h38 : z 38 ∈ [74,92,148,166,184] := admit (r.inRange 38) (by decide +kernel)
+  have h39 : z 39 ∈ [0,74,92,148] := admit (r.inRange 39) (by decide +kernel)
+  have h40 : z 40 ∈ [0,74,92] := admit (r.inRange 40) (by decide +kernel)
+  have h41 : z 41 ∈ [0,74,92] := admit (r.inRange 41) (by decide +kernel)
+  have h42 : z 42 ∈ [0,74,92,148,166] := admit (r.inRange 42) (by decide +kernel)
+  have h43 : z 43 ∈ [0,74,92] := admit (r.inRange 43) (by decide +kernel)
+  have h44 : z 44 ∈ [0,74,92,148,166] := admit (r.inRange 44) (by decide +kernel)
+  have h45 : z 45 ∈ [0,74,92] := admit (r.inRange 45) (by decide +kernel)
+  have h46 : z 46 ∈ [0,74,92,148,166] := admit (r.inRange 46) (by decide +kernel)
+  have h47 : z 47 ∈ [92,148,166,184,240,258] := admit (r.inRange 47) (by decide +kernel)
+  have h48 : z 48 ∈ [0,74,92] := admit (r.inRange 48) (by decide +kernel)
+  have h49 : z 49 ∈ [0,74,92] := admit (r.inRange 49) (by decide +kernel)
+  have h50 : z 50 ∈ [148,166,184,240,258,276] := admit (r.inRange 50) (by decide +kernel)
+  have h51 : z 51 ∈ [74,92,148,166,184,240] := admit (r.inRange 51) (by decide +kernel)
+  have h52 : z 52 ∈ [0,74,92] := admit (r.inRange 52) (by decide +kernel)
+  have h53 : z 53 ∈ [0,74,92,148] := admit (r.inRange 53) (by decide +kernel)
+  have h54 : z 54 ∈ [0,74,92,148,166] := admit (r.inRange 54) (by decide +kernel)
+  have h55 : z 55 ∈ [0,74,92,148] := admit (r.inRange 55) (by decide +kernel)
+  have h56 : z 56 ∈ [0,74,92] := admit (r.inRange 56) (by decide +kernel)
+  have h57 : z 57 ∈ [74,92,148,166,184] := admit (r.inRange 57) (by decide +kernel)
+  have h58 : z 58 ∈ [0,74,92,148] := admit (r.inRange 58) (by decide +kernel)
+  have h59 : z 59 ∈ [0,74,92,148,166] := admit (r.inRange 59) (by decide +kernel)
+  have h60 : z 60 ∈ [0,74,92,148,166] := admit (r.inRange 60) (by decide +kernel)
+  have h61 : z 61 ∈ [0,74,92] := admit (r.inRange 61) (by decide +kernel)
+  have h62 : z 62 ∈ [0,74,92,148] := admit (r.inRange 62) (by decide +kernel)
+  have h63 : z 63 ∈ [0,74,92,148,166] := admit (r.inRange 63) (by decide +kernel)
+  have h64 : z 64 ∈ [0,74,92,148,166] := admit (r.inRange 64) (by decide +kernel)
+  have h65 : z 65 ∈ [0,74,92] := admit (r.inRange 65) (by decide +kernel)
+  have h66 : z 66 ∈ [0,74,92] := admit (r.inRange 66) (by decide +kernel)
+  have h67 : z 67 ∈ [0,74,92] := admit (r.inRange 67) (by decide +kernel)
+  have h68 : z 68 ∈ [0,74,92,148] := admit (r.inRange 68) (by decide +kernel)
+  have h69 : z 69 ∈ [0,74,92,148] := admit (r.inRange 69) (by decide +kernel)
+  have h70 : z 70 ∈ [0,74,92] := admit (r.inRange 70) (by decide +kernel)
+  have h71 : z 71 ∈ [74,92,148,166,184] := admit (r.inRange 71) (by decide +kernel)
+  have h72 : z 72 ∈ [92,148,166,184,240,258] := admit (r.inRange 72) (by decide +kernel)
+  have h73 : z 73 ∈ [92,148,166,184,240,258] := admit (r.inRange 73) (by decide +kernel)
+  have h74 : z 74 ∈ [148,166,184,240,258,276] := admit (r.inRange 74) (by decide +kernel)
+  have h9 : z 9 ∈ [166,184] := leftStep r.e0 h9 h0 h8 (by decide +kernel)
+  have h8 : z 8 ∈ [74,92] := rightStep r.e0 h9 h0 h8 (by decide +kernel)
+  have h7 : z 7 ∈ [0,92] := midStep r.e1 h1 h7 h6 (by decide +kernel)
+  have h6 : z 6 ∈ [0,92] := rightStep r.e1 h1 h7 h6 (by decide +kernel)
+  have h11 : z 11 ∈ [0,92] := midStep r.e2 h2 h11 h10 (by decide +kernel)
+  have h10 : z 10 ∈ [0,92] := rightStep r.e2 h2 h11 h10 (by decide +kernel)
+  have h5 : z 5 ∈ [0,74] := midStep r.e3 h3 h5 h4 (by decide +kernel)
+  have h4 : z 4 ∈ [0,74] := rightStep r.e3 h3 h5 h4 (by decide +kernel)
+  have h14 : z 14 ∈ [74,92,148,166] := leftStep r.e4 h14 h4 h13 (by decide +kernel)
+  have h18 : z 18 ∈ [166,184,240] := leftStep r.e7 h18 h9 h15 (by decide +kernel)
+  have h15 : z 15 ∈ [0,74] := rightStep r.e7 h18 h9 h15 (by decide +kernel)
+  have h13 : z 13 ∈ [0,92] := midStep r.e8 h10 h13 h12 (by decide +kernel)
+  have h12 : z 12 ∈ [0,92] := rightStep r.e8 h10 h13 h12 (by decide +kernel)
+  have h14 : z 14 ∈ [74,92,166] := leftStep r.e4 h14 h4 h13 (by decide +kernel)
+  have h16 : z 16 ∈ [0,74,92] := midStep r.e11 h14 h16 h15 (by decide +kernel)
+  have h17 : z 17 ∈ [0,74,92,166] := leftStep r.e6 h17 h6 h16 (by decide +kernel)
+  rcases divide h4 with h4|h4
+  · have h5 : z 5 ∈ [74] := midStep r.e3 h3 h5 h4 (by decide +kernel)
+    have h14 : z 14 ∈ [92] := leftStep r.e4 h14 h4 h13 (by decide +kernel)
+    have h13 : z 13 ∈ [92] := rightStep r.e4 h14 h4 h13 (by decide +kernel)
+    have h8 : z 8 ∈ [74] := leftStep r.e5 h8 h5 h7 (by decide +kernel)
+    have h7 : z 7 ∈ [0] := rightStep r.e5 h8 h5 h7 (by decide +kernel)
+    have h10 : z 10 ∈ [92] := leftStep r.e8 h10 h13 h12 (by decide +kernel)
+    have h12 : z 12 ∈ [0] := rightStep r.e8 h10 h13 h12 (by decide +kernel)
+    have h16 : z 16 ∈ [92] := midStep r.e11 h14 h16 h15 (by decide +kernel)
+    have h15 : z 15 ∈ [0] := rightStep r.e11 h14 h16 h15 (by decide +kernel)
+    have h9 : z 9 ∈ [166] := leftStep r.e0 h9 h0 h8 (by decide +kernel)
+    have h6 : z 6 ∈ [92] := rightStep r.e1 h1 h7 h6 (by decide +kernel)
+    have h11 : z 11 ∈ [0] := midStep r.e2 h2 h11 h10 (by decide +kernel)
+    exact clash r.e6 h17 h6 h16 (by decide +kernel)
+  · have h5 : z 5 ∈ [0] := midStep r.e3 h3 h5 h4 (by decide +kernel)
+    have h14 : z 14 ∈ [74,166] := leftStep r.e4 h14 h4 h13 (by decide +kernel)
+    have h8 : z 8 ∈ [92] := leftStep r.e5 h8 h5 h7 (by decide +kernel)
+    have h7 : z 7 ∈ [92] := rightStep r.e5 h8 h5 h7 (by decide +kernel)
+    have h9 : z 9 ∈ [184] := leftStep r.e0 h9 h0 h8 (by decide +kernel)
+    have h6 : z 6 ∈ [0] := rightStep r.e1 h1 h7 h6 (by decide +kernel)
+    have h17 : z 17 ∈ [0,74,92] := leftStep r.e6 h17 h6 h16 (by decide +kernel)
+    have h18 : z 18 ∈ [184] := leftStep r.e7 h18 h9 h15 (by decide +kernel)
+    have h15 : z 15 ∈ [0] := rightStep r.e7 h18 h9 h15 (by decide +kernel)
+    have h14 : z 14 ∈ [74] := leftStep r.e11 h14 h16 h15 (by decide +kernel)
+    have h16 : z 16 ∈ [74] := midStep r.e11 h14 h16 h15 (by decide +kernel)
+    have h20 : z 20 ∈ [92] := midStep r.e13 h18 h20 h19 (by decide +kernel)
+    have h19 : z 19 ∈ [92] := rightStep r.e13 h18 h20 h19 (by decide +kernel)
+    have h37 : z 37 ∈ [0,92] := midStep r.e14 h19 h37 h36 (by decide +kernel)
+    have h36 : z 36 ∈ [0,92] := rightStep r.e14 h19 h37 h36 (by decide +kernel)
+    have h38 : z 38 ∈ [74,92,166,184] := leftStep r.e18 h38 h24 h37 (by decide +kernel)
+    have h49 : z 49 ∈ [0,92] := midStep r.e26 h36 h49 h48 (by decide +kernel)
+    have h48 : z 48 ∈ [0,92] := rightStep r.e26 h36 h49 h48 (by decide +kernel)
+    have h39 : z 39 ∈ [0,74,92] := rightStep r.e27 h38 h40 h39 (by decide +kernel)
+    have h13 : z 13 ∈ [0] := rightStep r.e4 h14 h4 h13 (by decide +kernel)
+    have h17 : z 17 ∈ [74] := leftStep r.e6 h17 h6 h16 (by decide +kernel)
+    have h21 : z 21 ∈ [92] := leftStep r.e9 h21 h11 h20 (by decide +kernel)
+    have h11 : z 11 ∈ [0] := midStep r.e9 h21 h11 h20 (by decide +kernel)
+    have h25 : z 25 ∈ [0,74] := midStep r.e12 h17 h25 h24 (by decide +kernel)
+    have h24 : z 24 ∈ [0,74] := rightStep r.e12 h17 h25 h24 (by decide +kernel)
+    have h23 : z 23 ∈ [0,92] := midStep r.e15 h21 h23 h22 (by decide +kernel)
+    have h22 : z 22 ∈ [0,92] := rightStep r.e15 h21 h23 h22 (by decide +kernel)
+    have h26 : z 26 ∈ [74,92,166] := leftStep r.e16 h26 h22 h25 (by decide +kernel)
+    have h38 : z 38 ∈ [74,92,166] := leftStep r.e18 h38 h24 h37 (by decide +kernel)
+    have h27 : z 27 ∈ [0,74,92] := rightStep r.e19 h26 h28 h27 (by decide +kernel)
+    have h10 : z 10 ∈ [92] := rightStep r.e2 h2 h11 h10 (by decide +kernel)
+    have h12 : z 12 ∈ [92] := rightStep r.e8 h10 h13 h12 (by decide +kernel)
+    have h29 : z 29 ∈ [92] := leftStep r.e10 h29 h12 h28 (by decide +kernel)
+    have h28 : z 28 ∈ [0] := rightStep r.e10 h29 h12 h28 (by decide +kernel)
+    have h26 : z 26 ∈ [74,92] := leftStep r.e19 h26 h28 h27 (by decide +kernel)
+    have h27 : z 27 ∈ [74,92] := rightStep r.e19 h26 h28 h27 (by decide +kernel)
+    have h32 : z 32 ∈ [92,166] := leftStep r.e21 h32 h29 h31 (by decide +kernel)
+    have h31 : z 31 ∈ [0,74] := rightStep r.e21 h32 h29 h31 (by decide +kernel)
+    have h33 : z 33 ∈ [92,166,184] := leftStep r.e17 h33 h23 h32 (by decide +kernel)
+    have h34 : z 34 ∈ [74,92,166,184] := rightStep r.e23 h33 h35 h34 (by decide +kernel)
+    have h42 : z 42 ∈ [0,74,92,166] := rightStep r.e24 h34 h43 h42 (by decide +kernel)
+    have h46 : z 46 ∈ [0,74,92,166] := midStep r.e30 h42 h46 h45 (by decide +kernel)
+    rcases divide h22 with h22|h22
+    · have h23 : z 23 ∈ [92] := midStep r.e15 h21 h23 h22 (by decide +kernel)
+      have h26 : z 26 ∈ [74] := leftStep r.e16 h26 h22 h25 (by decide +kernel)
+      have h25 : z 25 ∈ [74] := rightStep r.e16 h26 h22 h25 (by decide +kernel)
+      have h33 : z 33 ∈ [184] := leftStep r.e17 h33 h23 h32 (by decide +kernel)
+      have h32 : z 32 ∈ [92] := rightStep r.e17 h33 h23 h32 (by decide +kernel)
+      have h27 : z 27 ∈ [74] := rightStep r.e19 h26 h28 h27 (by decide +kernel)
+      have h30 : z 30 ∈ [0,74] := rightStep r.e20 h27 h31 h30 (by decide +kernel)
+      have h31 : z 31 ∈ [0] := rightStep r.e21 h32 h29 h31 (by decide +kernel)
+      have h35 : z 35 ∈ [0,92] := midStep r.e23 h33 h35 h34 (by decide +kernel)
+      have h34 : z 34 ∈ [92,184] := rightStep r.e23 h33 h35 h34 (by decide +kernel)
+      have h43 : z 43 ∈ [0,92] := midStep r.e24 h34 h43 h42 (by decide +kernel)
+      have h42 : z 42 ∈ [0,92] := rightStep r.e24 h34 h43 h42 (by decide +kernel)
+      have h44 : z 44 ∈ [0,74,92,166] := leftStep r.e28 h44 h39 h43 (by decide +kernel)
+      have h46 : z 46 ∈ [0,92] := midStep r.e30 h42 h46 h45 (by decide +kernel)
+      have h45 : z 45 ∈ [0,92] := rightStep r.e30 h42 h46 h45 (by decide +kernel)
+      have h47 : z 47 ∈ [92,166,184,258] := leftStep r.e31 h47 h44 h46 (by decide +kernel)
+      have h50 : z 50 ∈ [166,184,258,276] := leftStep r.e33 h50 h47 h49 (by decide +kernel)
+      have h51 : z 51 ∈ [74,92,166,184] := rightStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h58 : z 58 ∈ [0,74,92] := midStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h57 : z 57 ∈ [74,92,166,184] := rightStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h64 : z 64 ∈ [0,74,92,166] := rightStep r.e40 h57 h65 h64 (by decide +kernel)
+      have h24 : z 24 ∈ [0] := rightStep r.e12 h17 h25 h24 (by decide +kernel)
+      have h38 : z 38 ∈ [92] := leftStep r.e18 h38 h24 h37 (by decide +kernel)
+      have h37 : z 37 ∈ [92] := rightStep r.e18 h38 h24 h37 (by decide +kernel)
+      have h30 : z 30 ∈ [74] := rightStep r.e20 h27 h31 h30 (by decide +kernel)
+      have h41 : z 41 ∈ [74] := leftStep r.e22 h41 h30 h40 (by decide +kernel)
+      have h40 : z 40 ∈ [0] := rightStep r.e22 h41 h30 h40 (by decide +kernel)
+      have h59 : z 59 ∈ [0,74,92,166] := leftStep r.e25 h59 h35 h58 (by decide +kernel)
+      have h39 : z 39 ∈ [92] := rightStep r.e27 h38 h40 h39 (by decide +kernel)
+      have h44 : z 44 ∈ [92] := leftStep r.e28 h44 h39 h43 (by decide +kernel)
+      have h43 : z 43 ∈ [0] := rightStep r.e28 h44 h39 h43 (by decide +kernel)
+      have h53 : z 53 ∈ [74,148] := leftStep r.e29 h53 h41 h52 (by decide +kernel)
+      have h52 : z 52 ∈ [0,74] := rightStep r.e29 h53 h41 h52 (by decide +kernel)
+      have h47 : z 47 ∈ [92,184] := leftStep r.e31 h47 h44 h46 (by decide +kernel)
+      have h50 : z 50 ∈ [184,276] := leftStep r.e33 h50 h47 h49 (by decide +kernel)
+      have h54 : z 54 ∈ [74,148,166] := leftStep r.e34 h54 h48 h53 (by decide +kernel)
+      have h50 : z 50 ∈ [184] := leftStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h52 : z 52 ∈ [0] := midStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h51 : z 51 ∈ [184] := rightStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h58 : z 58 ∈ [0,92] := midStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h57 : z 57 ∈ [92,184] := rightStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h65 : z 65 ∈ [0,92] := midStep r.e40 h57 h65 h64 (by decide +kernel)
+      have h64 : z 64 ∈ [0,92] := rightStep r.e40 h57 h65 h64 (by decide +kernel)
+      have h60 : z 60 ∈ [0,74,92,166] := rightStep r.e41 h59 h61 h60 (by decide +kernel)
+      have h67 : z 67 ∈ [0,92] := midStep r.e44 h64 h67 h66 (by decide +kernel)
+      have h66 : z 66 ∈ [0,92] := rightStep r.e44 h64 h67 h66 (by decide +kernel)
+      have h36 : z 36 ∈ [0] := rightStep r.e14 h19 h37 h36 (by decide +kernel)
+      have h34 : z 34 ∈ [92] := leftStep r.e24 h34 h43 h42 (by decide +kernel)
+      have h42 : z 42 ∈ [92] := rightStep r.e24 h34 h43 h42 (by decide +kernel)
+      have h59 : z 59 ∈ [0,92] := leftStep r.e25 h59 h35 h58 (by decide +kernel)
+      have h49 : z 49 ∈ [0] := midStep r.e26 h36 h49 h48 (by decide +kernel)
+      have h48 : z 48 ∈ [0] := rightStep r.e26 h36 h49 h48 (by decide +kernel)
+      have h53 : z 53 ∈ [74] := leftStep r.e29 h53 h41 h52 (by decide +kernel)
+      have h47 : z 47 ∈ [184] := midStep r.e33 h50 h47 h49 (by decide +kernel)
+      have h54 : z 54 ∈ [74] := leftStep r.e34 h54 h48 h53 (by decide +kernel)
+      have h56 : z 56 ∈ [0,74] := midStep r.e37 h54 h56 h55 (by decide +kernel)
+      have h55 : z 55 ∈ [0,74] := rightStep r.e37 h54 h56 h55 (by decide +kernel)
+      have h68 : z 68 ∈ [0,74,92] := leftStep r.e39 h68 h56 h67 (by decide +kernel)
+      have h61 : z 61 ∈ [0,92] := midStep r.e41 h59 h61 h60 (by decide +kernel)
+      have h60 : z 60 ∈ [0,92] := rightStep r.e41 h59 h61 h60 (by decide +kernel)
+      have h35 : z 35 ∈ [92] := midStep r.e23 h33 h35 h34 (by decide +kernel)
+      have h59 : z 59 ∈ [92] := leftStep r.e25 h59 h35 h58 (by decide +kernel)
+      have h58 : z 58 ∈ [0] := rightStep r.e25 h59 h35 h58 (by decide +kernel)
+      have h46 : z 46 ∈ [92] := rightStep r.e31 h47 h44 h46 (by decide +kernel)
+      have h57 : z 57 ∈ [184] := rightStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h62 : z 62 ∈ [0,74,92] := leftStep r.e38 h62 h55 h61 (by decide +kernel)
+      have h65 : z 65 ∈ [92] := midStep r.e40 h57 h65 h64 (by decide +kernel)
+      have h64 : z 64 ∈ [92] := rightStep r.e40 h57 h65 h64 (by decide +kernel)
+      have h73 : z 73 ∈ [184,240,258] := leftStep r.e45 h73 h65 h72 (by decide +kernel)
+      have h72 : z 72 ∈ [92,148,166] := rightStep r.e45 h73 h65 h72 (by decide +kernel)
+      have h74 : z 74 ∈ [184,240,258,276] := leftStep r.e46 h74 h66 h73 (by decide +kernel)
+      have h45 : z 45 ∈ [0] := rightStep r.e30 h42 h46 h45 (by decide +kernel)
+      have h63 : z 63 ∈ [0,74,92] := leftStep r.e32 h63 h45 h62 (by decide +kernel)
+      have h71 : z 71 ∈ [74,92,148,166] := rightStep r.e42 h72 h60 h71 (by decide +kernel)
+      have h69 : z 69 ∈ [0,74,92] := rightStep r.e43 h63 h70 h69 (by decide +kernel)
+      rcases divide h55 with h55|h55
+      · have h56 : z 56 ∈ [74] := midStep r.e37 h54 h56 h55 (by decide +kernel)
+        have h62 : z 62 ∈ [0,92] := leftStep r.e38 h62 h55 h61 (by decide +kernel)
+        have h68 : z 68 ∈ [74] := leftStep r.e39 h68 h56 h67 (by decide +kernel)
+        have h67 : z 67 ∈ [0] := rightStep r.e39 h68 h56 h67 (by decide +kernel)
+        have h66 : z 66 ∈ [92] := rightStep r.e44 h64 h67 h66 (by decide +kernel)
+        have h74 : z 74 ∈ [276] := leftStep r.e46 h74 h66 h73 (by decide +kernel)
+        have h73 : z 73 ∈ [184] := rightStep r.e46 h74 h66 h73 (by decide +kernel)
+        have h71 : z 71 ∈ [74,148,166] := leftStep r.e47 h71 h68 h70 (by decide +kernel)
+        have h63 : z 63 ∈ [0,92] := leftStep r.e32 h63 h45 h62 (by decide +kernel)
+        have h72 : z 72 ∈ [148,166] := leftStep r.e42 h72 h60 h71 (by decide +kernel)
+        have h70 : z 70 ∈ [0,92] := midStep r.e43 h63 h70 h69 (by decide +kernel)
+        have h69 : z 69 ∈ [0,92] := rightStep r.e43 h63 h70 h69 (by decide +kernel)
+        exact clash r.e45 h73 h65 h72 (by decide +kernel)
+      · have h56 : z 56 ∈ [0] := midStep r.e37 h54 h56 h55 (by decide +kernel)
+        have h62 : z 62 ∈ [74] := leftStep r.e38 h62 h55 h61 (by decide +kernel)
+        have h61 : z 61 ∈ [0] := rightStep r.e38 h62 h55 h61 (by decide +kernel)
+        have h68 : z 68 ∈ [0,92] := leftStep r.e39 h68 h56 h67 (by decide +kernel)
+        have h60 : z 60 ∈ [92] := rightStep r.e41 h59 h61 h60 (by decide +kernel)
+        have h72 : z 72 ∈ [166] := leftStep r.e42 h72 h60 h71 (by decide +kernel)
+        have h71 : z 71 ∈ [74] := rightStep r.e42 h72 h60 h71 (by decide +kernel)
+        have h73 : z 73 ∈ [258] := leftStep r.e45 h73 h65 h72 (by decide +kernel)
+        have h74 : z 74 ∈ [258] := leftStep r.e46 h74 h66 h73 (by decide +kernel)
+        have h66 : z 66 ∈ [0] := midStep r.e46 h74 h66 h73 (by decide +kernel)
+        have h68 : z 68 ∈ [0] := midStep r.e47 h71 h68 h70 (by decide +kernel)
+        have h70 : z 70 ∈ [74] := rightStep r.e47 h71 h68 h70 (by decide +kernel)
+        have h63 : z 63 ∈ [74] := leftStep r.e32 h63 h45 h62 (by decide +kernel)
+        have h67 : z 67 ∈ [0] := rightStep r.e39 h68 h56 h67 (by decide +kernel)
+        have h69 : z 69 ∈ [0] := rightStep r.e43 h63 h70 h69 (by decide +kernel)
+        exact clash r.e44 h64 h67 h66 (by decide +kernel)
+    · have h23 : z 23 ∈ [0] := midStep r.e15 h21 h23 h22 (by decide +kernel)
+      have h26 : z 26 ∈ [92] := leftStep r.e16 h26 h22 h25 (by decide +kernel)
+      have h25 : z 25 ∈ [0] := rightStep r.e16 h26 h22 h25 (by decide +kernel)
+      have h33 : z 33 ∈ [92,166] := leftStep r.e17 h33 h23 h32 (by decide +kernel)
+      have h27 : z 27 ∈ [92] := rightStep r.e19 h26 h28 h27 (by decide +kernel)
+      have h31 : z 31 ∈ [0] := midStep r.e20 h27 h31 h30 (by decide +kernel)
+      have h30 : z 30 ∈ [92] := rightStep r.e20 h27 h31 h30 (by decide +kernel)
+      have h32 : z 32 ∈ [92] := leftStep r.e21 h32 h29 h31 (by decide +kernel)
+      have h41 : z 41 ∈ [92] := leftStep r.e22 h41 h30 h40 (by decide +kernel)
+      have h40 : z 40 ∈ [0] := rightStep r.e22 h41 h30 h40 (by decide +kernel)
+      have h34 : z 34 ∈ [74,92,166] := rightStep r.e23 h33 h35 h34 (by decide +kernel)
+      have h38 : z 38 ∈ [74,92] := leftStep r.e27 h38 h40 h39 (by decide +kernel)
+      have h39 : z 39 ∈ [74,92] := rightStep r.e27 h38 h40 h39 (by decide +kernel)
+      have h44 : z 44 ∈ [74,92,148,166] := leftStep r.e28 h44 h39 h43 (by decide +kernel)
+      have h53 : z 53 ∈ [92] := leftStep r.e29 h53 h41 h52 (by decide +kernel)
+      have h52 : z 52 ∈ [0] := rightStep r.e29 h53 h41 h52 (by decide +kernel)
+      have h54 : z 54 ∈ [92] := leftStep r.e34 h54 h48 h53 (by decide +kernel)
+      have h48 : z 48 ∈ [0] := midStep r.e34 h54 h48 h53 (by decide +kernel)
+      have h50 : z 50 ∈ [148,166,184,240] := leftStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h51 : z 51 ∈ [148,166,184,240] := rightStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h56 : z 56 ∈ [0,92] := midStep r.e37 h54 h56 h55 (by decide +kernel)
+      have h55 : z 55 ∈ [0,92] := rightStep r.e37 h54 h56 h55 (by decide +kernel)
+      have h62 : z 62 ∈ [0,74,92] := leftStep r.e38 h62 h55 h61 (by decide +kernel)
+      have h68 : z 68 ∈ [0,74,92] := leftStep r.e39 h68 h56 h67 (by decide +kernel)
+      have h24 : z 24 ∈ [74] := rightStep r.e12 h17 h25 h24 (by decide +kernel)
+      have h33 : z 33 ∈ [92] := leftStep r.e17 h33 h23 h32 (by decide +kernel)
+      have h38 : z 38 ∈ [74] := leftStep r.e18 h38 h24 h37 (by decide +kernel)
+      have h37 : z 37 ∈ [0] := rightStep r.e18 h38 h24 h37 (by decide +kernel)
+      have h35 : z 35 ∈ [0] := midStep r.e23 h33 h35 h34 (by decide +kernel)
+      have h34 : z 34 ∈ [92] := rightStep r.e23 h33 h35 h34 (by decide +kernel)
+      have h43 : z 43 ∈ [0,92] := midStep r.e24 h34 h43 h42 (by decide +kernel)
+      have h42 : z 42 ∈ [0,92] := rightStep r.e24 h34 h43 h42 (by decide +kernel)
+      have h59 : z 59 ∈ [0,74,92,148] := leftStep r.e25 h59 h35 h58 (by decide +kernel)
+      have h39 : z 39 ∈ [74] := rightStep r.e27 h38 h40 h39 (by decide +kernel)
+      have h44 : z 44 ∈ [74,166] := leftStep r.e28 h44 h39 h43 (by decide +kernel)
+      have h46 : z 46 ∈ [0,92] := midStep r.e30 h42 h46 h45 (by decide +kernel)
+      have h45 : z 45 ∈ [0,92] := rightStep r.e30 h42 h46 h45 (by decide +kernel)
+      have h47 : z 47 ∈ [166,258] := leftStep r.e31 h47 h44 h46 (by decide +kernel)
+      have h63 : z 63 ∈ [0,74,92,166] := leftStep r.e32 h63 h45 h62 (by decide +kernel)
+      have h50 : z 50 ∈ [166] := leftStep r.e33 h50 h47 h49 (by decide +kernel)
+      have h47 : z 47 ∈ [166] := midStep r.e33 h50 h47 h49 (by decide +kernel)
+      have h49 : z 49 ∈ [0] := rightStep r.e33 h50 h47 h49 (by decide +kernel)
+      have h51 : z 51 ∈ [166] := rightStep r.e35 h50 h52 h51 (by decide +kernel)
+      have h58 : z 58 ∈ [0,74,92] := midStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h57 : z 57 ∈ [74,92,166] := rightStep r.e36 h51 h58 h57 (by decide +kernel)
+      have h64 : z 64 ∈ [0,74,92,166] := rightStep r.e40 h57 h65 h64 (by decide +kernel)
+      have h60 : z 60 ∈ [0,74,92,148] := rightStep r.e41 h59 h61 h60 (by decide +kernel)
+      have h69 : z 69 ∈ [0,74,92] := rightStep r.e43 h63 h70 h69 (by decide +kernel)
+      have h36 : z 36 ∈ [92] := rightStep r.e14 h19 h37 h36 (by decide +kernel)
+      have h59 : z 59 ∈ [0,74,92] := leftStep r.e25 h59 h35 h58 (by decide +kernel)
+      exact clash r.e26 h36 h49 h48 (by decide +kernel)
+
+end Msverify.Seven

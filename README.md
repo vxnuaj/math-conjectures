@@ -1,30 +1,26 @@
 # Math Conjectures
 
-We study mathematical conjectures by looking for proofs and counterexamples.
-Along the way, we document which special cases we can settle and where
-promising arguments break down.
+1. **[Colorful Ferrers inequalities](ColorfulFerrers/)** · [Lean proofs](ColorfulFerrers/lean/)
+   - [Weighted Ferrers bounds and polynomial stability for colorful complexes](ColorfulFerrers/paper.pdf)
 
-Each project folder contains a paper and its supporting proofs or computations.
+2. **[Cube covers and hypergraph products](CubeAndHypergraph/)** · [Lean proofs](CubeAndHypergraph/lean/)
+   - [Maximum partite subgraphs of hypergraph products](CubeAndHypergraph/partite.pdf)
+   - [Multiple covers of hypergraph products and their demand thresholds](CubeAndHypergraph/paper.pdf)
+   - [Multiple covers of coordinate faces](CubeAndHypergraph/cube.pdf)
+   - [Hitting maximal singular affine flats and covering the ternary cube](CubeAndHypergraph/flats.pdf)
 
-## Projects
+3. **[Finite Khintchine inequalities](EvenKhintchine/)** · [Lean proofs](EvenKhintchine/lean/)
+   - [Extremizers and stability for finite Rademacher sums below the cubic moment](EvenKhintchine/paper.pdf)
 
-- [`in-progress/`](in-progress/)
-  - [`Burning/`](in-progress/Burning/)
-  - [`Graffiti/`](in-progress/Graffiti/)
-  - [`Heft/`](in-progress/Heft/)
-  - [`IntervalCover/`](in-progress/IntervalCover/)
-  - [`PosetAssociahedra/`](in-progress/PosetAssociahedra/)
-  - [`Wow348/`](in-progress/Wow348/)
-  - [`Wow394/`](in-progress/Wow394/)
-  - [`Wow76/`](in-progress/Wow76/)
-  - [`morell-skutella-conjecture-1/`](in-progress/readyforreview/morell-skutella-conjecture-1/)
+4. **[Morell–Skutella](MorellSkutella/)** · [Lean proofs](MorellSkutella/lean/)
+   - [The exact destination threshold for two-sided single-source unsplittable flow rounding](MorellSkutella/destination-threshold.pdf)
 
-## How we check results
+5. **[Resistance and graph minors](ResistanceMinors/)** · [Lean proofs](ResistanceMinors/lean/)
+   - [Effective resistance and distance under exclusion of a complete bipartite minor](ResistanceMinors/paper.pdf)
 
-We use computation to find patterns and test proposed arguments. A search
-that turns up no counterexample leaves the general question open.
+6. **[Small coefficient caps](SmallCapKhintchine-BooleanFourier/)** · [Lean proofs](SmallCapKhintchine-BooleanFourier/lean/)
+   - [Small coefficient caps for Rademacher sums and Boolean Fourier weight](SmallCapKhintchine-BooleanFourier/paper.pdf)
 
-For each result we certify, we pair a human-readable proof with a formal
-proof checked by Lean. An independent reviewer checks that both proofs
-answer the same mathematical question. Our [research standards](standards/README.md)
-describe what we verify and which assumptions we accept.
+7. **[Unimodular fibers and contingency tables](UnimodularMass/)** · [Lean proofs](UnimodularMass/lean/)
+   - [Entropy on unimodular fibers and Jensen bounds for contingency tables](UnimodularMass/paper.pdf)
+   - [Prescribed marginals and approximate vector balance](UnimodularMass/balancing.pdf) (supplement)
